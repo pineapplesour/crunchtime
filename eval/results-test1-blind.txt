@@ -1,0 +1,14 @@
+
+split=test
+02-etamu-psy2315  0/8  0/0  0/0  5 extra
+04-western-cs3357  5/6  5/5  2/5  3 extra
+05-york-econ3210  1/1  1/1  1/1  0 extra
+06-macquarie-phix1032  2/3  2/2  0/2  0 extra
+07-cqu-chem11043  1/3  0/1  0/1  4 extra
+08-utas-law354  0/0  0/0  0/0  0 extra
+10-stonybrook-mat131  13/13  3/13  0/13  3 extra
+11-essex-gv225  0/4  0/0  0/0  1 extra
+deadlines found (right date): 22/38 = 58%
+right kind among found: 50%; right weight among found with a weight: 3/22 = 14%
+precision (found items that are real deadlines): 22/38 = 58%
+week-only deadlines flagged for a date: 0/8

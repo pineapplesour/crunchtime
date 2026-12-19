@@ -147,3 +147,10 @@ main { max-width: 880px; margin: 0 auto; padding: 24px 20px 120px; }
 }
 .starts li.all { padding: 8px 0; }
 .starts li.all .btn { width: 100%; }
+.order { margin: -4px 0 12px; color: var(--g600); font-size: 15px; }
+.link { border: 0; background: none; color: var(--b600); font-weight: 600; cursor: pointer; padding: 4px; font-size: inherit; }
+.missing { background: var(--orange50); border-radius: 16px; padding: 14px 16px; margin: 0 0 10px; }
+.missing p { margin: 0 0 4px; }
+.missing small { display: block; color: var(--g600); margin-bottom: 10px; overflow-wrap: anywhere; }
+.missing div { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.facts input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--b500); }

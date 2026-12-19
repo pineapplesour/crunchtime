@@ -30,12 +30,13 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
 const tasksOf = () => S.courses.flatMap((c, ci) => c.items.filter((i) => !i.removed).map((i) => ({ ...i, id: c.id + "." + i.id, uid: c.id + "." + i.id, course: c.short, ci })));
 const shortName = (name) => { const m = /^([A-Z]{2,5} \d{3,4}[A-Z]?)/.exec(name); return m ? m[1] : name.slice(0, 18); };
 
-function addCourse(text, fileName) {
-  const r = parseSyllabus(text, { termStart: S.termStart || undefined, ref: S.termStart || todayIso() });
+function addCourse(text, fileName, dayFirst) {
+  const r = parseSyllabus(text, { termStart: S.termStart || undefined, dayFirst });
   if (!S.termStart && r.termStart) S.termStart = r.termStart;
   let name = r.course;
   if (name === "Course" && fileName) name = fileName.replace(/\.[a-z]+$/i, "");
-  const c = { id: "c" + S.seq++, name, short: shortName(name), text, items: r.items.map((i) => ({ ...i, id: "i" + S.seq++ })), skipped: r.skipped.length };
+  const c = { id: "c" + S.seq++, name, short: shortName(name), text, items: r.items.map((i) => ({ ...i, id: "i" + S.seq++ })), skipped: r.skipped.length,
+    dayFirst: r.dayFirst, hasNumDates: /(?<![\d/.])\d{1,2}\/\d{1,2}(?![\d])/.test(text), unmatched: r.unmatched || [] };
   S.courses.push(c);
   resolveWeeks();
   save();
@@ -77,6 +78,13 @@ async function addFiles(files) {
   for (const f of files) {
     try {
       let text;
+      if (/\.ics$/i.test(f.name) || f.type === "text/calendar") {
+        const { parseICS } = await import("./icsimport.mjs");
+        const cs = parseICS(await f.text());
+        if (!cs.length) { msg.textContent = `No graded deadlines in ${f.name}.`; continue; }
+        for (const c of cs) S.courses.push({ id: "c" + S.seq++, name: c.course, short: shortName(c.course), text: "", items: c.items.map((i) => ({ ...i, id: "i" + S.seq++ })), skipped: 0 });
+        save(); continue;
+      }
       if (/\.pdf$/i.test(f.name) || f.type === "application/pdf") {
         msg.textContent = `Reading ${f.name}...`;
         const { pdfToText } = await import("./pdftext.mjs");
@@ -116,6 +124,15 @@ function markLine(line, item) {
   p.append(line.slice(last));
   return p;
 }
+// Re-read one course (after switching day/month), keeping the rows the student added or edited.
+function reparse(c, dayFirst) {
+  const r = parseSyllabus(c.text, { termStart: S.termStart || undefined, dayFirst });
+  const kept = c.items.filter((i) => i.edited && !i.removed);
+  c.items = r.items.map((i) => ({ ...i, id: "i" + S.seq++ })).concat(kept);
+  c.dayFirst = r.dayFirst; c.unmatched = r.unmatched || [];
+  resolveWeeks(); save();
+}
+const KIND_NAME = (k) => (KINDS[k] || KINDS.pset).label.toLowerCase();
 function renderReview() {
   const all = tasksOf();
   $("#rv-count").textContent = all.length;
@@ -127,6 +144,17 @@ function renderReview() {
   S.courses.forEach((c, ci) => {
     const sec = el("section", { class: "course" });
     sec.append(el("h2", { class: "ch" }, el("span", { class: "dot", bg: COURSE_SHADES[ci % 6] }), c.name));
+    if (c.hasNumDates && c.text) sec.append(el("p", { class: "order" }, `Dates like 3/4 read as ${c.dayFirst ? "day/month (4 March)" : "month/day (March 4)"}. `,
+      el("button", { class: "link", onclick: () => { reparse(c, !c.dayFirst); renderReview(); } }, `Switch to ${c.dayFirst ? "month/day" : "day/month"}`)));
+    // Grading lines with no dated item: a deadline the parser may have missed
+    const live = new Set(c.items.filter((i) => !i.removed && i.due).map((i) => i.kind));
+    for (const u of (c.unmatched || []).filter((u) => !live.has(u.kind) && !u.dismissed)) {
+      sec.append(el("div", { class: "missing" },
+        el("p", {}, el("b", { text: `${u.weight}% for ${KIND_NAME(u.kind)}` }), ` is in the grading section, but we found no date for it.`),
+        el("small", { text: `"${u.text}"` }),
+        el("div", {}, el("button", { class: "btn ghost small", onclick: () => { c.items.push({ id: "i" + S.seq++, title: u.text.replace(/\(?\d{1,3}(\.\d+)?\s?%\)?/g, "").replace(/[:.\-\s]+$/, "").trim().slice(0, 60) || KINDS[u.kind].label, kind: u.kind, due: null, weight: u.weight, line: u.text, confidence: "high", flags: [], edited: true }); u.dismissed = true; save(); renderReview(); } }, "Add it, I'll pick the date"),
+          el("button", { class: "link", onclick: () => { u.dismissed = true; save(); renderReview(); } }, "Not a deadline"))));
+    }
     const list = el("ul", { class: "items" });
     for (const it of c.items.filter((i) => !i.removed)) list.append(itemRow(c, it));
     sec.append(list, el("button", { class: "btn ghost small add-row", onclick: () => { c.items.push({ id: "i" + S.seq++, title: "New deadline", kind: "pset", due: S.termStart || todayIso(), weight: null, line: "Added by you", confidence: "high", flags: [], edited: true }); save(); renderReview(); } }, "+ Add a deadline"));
@@ -134,7 +162,7 @@ function renderReview() {
   });
 }
 function itemRow(c, it) {
-  const check = it.confidence === "low" || !it.due || it.flags.includes("date-range");
+  const check = it.confidence === "low" || !it.due || it.flags.includes("date-range") || it.flags.includes("outside-term");
   const li = el("li", { class: "item" + (check && !it.edited ? " check" : ""), "data-id": it.id });
   const upd = (k, v) => { it[k] = v; it.edited = true; save(); li.classList.remove("check"); hrs.placeholder = String(defaultHours(it)); };
   const date = el("input", { type: "date", value: it.due || "", "aria-label": "Due date", onchange: (e) => { upd("due", e.target.value || null); } });
@@ -147,6 +175,9 @@ function itemRow(c, it) {
   if (it.flags.includes("date-range")) why.push("Date range, we used the first day");
   if (it.flags.includes("date-above")) why.push("Date taken from the line above");
   if (it.flags.includes("week-based")) why.push(`From "week ${it.week}"`);
+  if (it.flags.includes("outside-term")) why.push("Far from the other dates: check the year or day/month order");
+  if (it.flags.includes("repeats")) why.push("Weekly: we made one per week, check the first and last");
+  if (it.flags.includes("from-calendar")) why.push("From your calendar file");
   if (it.weightFrom && it.weightFrom.startsWith("grading")) why.push(`Weight ${it.weightFrom.replace("grading: ", "from grading: ")}`);
   li.append(
     el("div", { class: "row1" }, date, title,
@@ -171,10 +202,12 @@ function planFrom() {
 function renderTerm() {
   const tasks = tasksOf().map((t) => ({ ...t, hours: hoursOf(t) }));
   const from = planFrom();
-  $("#from").value = from;
+  $("#from").value = from; $("#buffer").checked = (S.buffer ?? 0.15) > 0;
   $("#cap-wd").value = S.cap.weekday; $("#cap-we").value = S.cap.weekend;
   $("#cap-wd-out").textContent = S.cap.weekday + " h"; $("#cap-we-out").textContent = S.cap.weekend + " h";
-  const plan = buildPlan(tasks, { from, cap: S.cap });
+  const keep = S.buffer ?? 0.15; // part of the free hours the plan leaves empty for surprises
+  const planCap = { weekday: S.cap.weekday * (1 - keep), weekend: S.cap.weekend * (1 - keep) };
+  const plan = buildPlan(tasks, { from, cap: planCap });
   lastPlan = { plan, tasks };
   const ws = weekly(plan, S.cap, tasks);
   const worst = worstWeek(ws);
@@ -183,14 +216,15 @@ function renderTerm() {
   if (!plan.tasks.length) { head.textContent = "Nothing left to plan."; sub.textContent = `No deadlines after ${fmt(from)}. Check the dates on step 2.`; }
   else if (crunch.length) {
     head.replaceChildren(`Week of ${fmt(worst.week)} is your crunch: `, el("em", { text: `${Math.round(worst.usual)} h` }), ` of work for ${Math.round(worst.cap)} h of time.`);
-    sub.textContent = `${crunch.length} of ${ws.length} weeks pile up if you start each task when most people do. Start the tasks below on time and no week goes over your hours.`;
+    sub.textContent = `${crunch.length} of ${ws.length} weeks go over your free hours if you start each task the usual few days before it is due. Start the tasks below on their day and no week does.`;
   } else { head.replaceChildren("No crunch weeks. ", el("em", { text: "Nice." })); sub.textContent = `Every week fits in your ${S.cap.weekday} h weekdays and ${S.cap.weekend} h weekends.`; }
   const shortIds = Object.keys(plan.short);
   if (shortIds.length) {
-    const need = neededHours(tasks, { from, ratio: S.cap.weekday ? S.cap.weekend / S.cap.weekday : 1.5 });
+    const need = neededHours(tasks, { from, ratio: S.cap.weekday ? S.cap.weekend / S.cap.weekday : 1.5 }) / (1 - keep);
     sub.textContent = `Even with a plan, ${shortIds.length} task${shortIds.length > 1 ? "s don't" : " doesn't"} fit before ${shortIds.length > 1 ? "their" : "its"} deadline at these hours.` + (isFinite(need) ? ` You'd need about ${h1(need)} h on weekdays.` : "");
   }
   $("#seg-usual").setAttribute("aria-selected", S.mode === "usual"); $("#seg-plan").setAttribute("aria-selected", S.mode === "plan");
+  $("#starts-sub").textContent = keep > 0 ? "The latest day to start each task so everything fits in 85% of your free hours. The other 15% is room for a bad day." : "The latest day to start each task so everything fits in your free hours, with nothing to spare.";
   drawChart(ws);
   renderStarts(plan, tasks, from);
 }
@@ -303,6 +337,7 @@ for (const [id, k] of [["#cap-wd", "weekday"], ["#cap-we", "weekend"]]) $(id).ad
 $("#seg-usual").addEventListener("click", () => { S.mode = "usual"; save(); renderTerm(); });
 $("#seg-plan").addEventListener("click", () => { S.mode = "plan"; save(); renderTerm(); });
 $("#from").addEventListener("change", (e) => { S.from = e.target.value; save(); renderTerm(); });
+$("#buffer").addEventListener("change", (e) => { S.buffer = e.target.checked ? 0.15 : 0; save(); renderTerm(); });
 let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => !$("#v-term").hidden && renderTerm(), 120); });
 
 $("#btn-ics").addEventListener("click", () => {

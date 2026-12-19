@@ -28,9 +28,9 @@
     <p class="lead">Add the syllabus of each class. Crunchtime finds every graded deadline and tells you when to start.</p>
 
     <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose syllabus files">
-      <input id="file" type="file" accept=".pdf,.txt,.md,text/plain,application/pdf" multiple hidden>
+      <input id="file" type="file" accept=".pdf,.txt,.md,.ics,text/plain,application/pdf,text/calendar" multiple hidden>
       <strong>Drop syllabus PDFs here</strong>
-      <span>or <u>choose files</u></span>
+      <span>or <u>choose files</u> &middot; a Canvas calendar (.ics) works too</span>
     </div>
     <details id="paste-box" class="paste">
       <summary>Paste text instead</summary>
@@ -67,8 +67,8 @@
     <p class="lead" id="t-sub"></p>
 
     <div class="seg" role="tablist" aria-label="Which plan to show">
-      <button role="tab" id="seg-usual" aria-selected="true">If you start like most people</button>
-      <button role="tab" id="seg-plan" aria-selected="false">With your Crunchtime plan</button>
+      <button role="tab" id="seg-usual" aria-selected="true">Usual start</button>
+      <button role="tab" id="seg-plan" aria-selected="false">Your Crunchtime plan</button>
     </div>
     <figure class="chart-wrap">
       <svg id="chart" role="img" aria-labelledby="chart-cap"></svg>
@@ -82,7 +82,7 @@
     </div>
 
     <h2 class="h2">When to start</h2>
-    <p class="sub">The latest day you can start each task and still finish everything inside your hours.</p>
+    <p class="sub" id="starts-sub">The latest day to start each task so everything fits in 85% of your free hours. The other 15% is room for a bad day.</p>
     <ol id="starts" class="starts"></ol>
 
     <div class="cta sticky">
@@ -93,9 +93,10 @@
       <summary>Settings and how it works</summary>
       <div class="facts">
         <label>Plan from <input id="from" type="date"></label>
+        <label><input id="buffer" type="checkbox" checked> Keep 15% of my hours free</label>
       </div>
-      <p>Hours per task start from a default for its type (an exam about 10 h, a final about 18 h, a weekly assignment about 5 h), scaled by its share of the grade. Change any of them on the Check step.</p>
-      <p>"Like most people" spreads each task over the days just before it is due (an exam over 10 days, a paper over 14). The Crunchtime plan walks backwards from your last deadline and gives each day's free hours to the task due soonest, so every task starts as late as it safely can and no day asks for more than you have.</p>
+      <p>Hours per task start from my own default for its type (an exam about 10 h, a final about 18 h, a weekly assignment about 5 h), scaled by its share of the grade. They are guesses, not measurements: change any of them on the Check step.</p>
+      <p>"Usual start" spreads each task over the days just before it is due (an exam over 10 days, a paper over 14, an assignment over 6). That is an assumption about how students usually work, and it is what makes crunch weeks. The Crunchtime plan walks backwards from your last deadline and gives each day's free hours to the task due soonest, so every task starts as late as it safely can and no day asks for more than you have.</p>
       <button id="btn-reset" class="btn ghost small">Start over</button>
     </details>
   </section>

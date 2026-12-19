@@ -1,0 +1,41 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//made up for tests, in the shape of a Canvas calendar feed//EN
+X-WR-CALNAME:Student Calendar
+BEGIN:VEVENT
+DTSTAMP:20270120T000000Z
+UID:event-assignment-101
+DTSTART:20270209T055900Z
+DTEND:20270209T055900Z
+SUMMARY:Homework 2: Kinematics [PHYS 1310 Spring 2027]
+URL;VALUE=URI:https://canvas.example.edu/courses/1/assignments/101
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20270120T000000Z
+UID:event-assignment-102
+DTSTART;VALUE=DATE:20270303
+SUMMARY:Midterm Exam [PHYS 1310 Spring 2027]
+URL;VALUE=URI:https://canvas.example.edu/courses/1/assignments/102
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20270120T000000Z
+UID:event-calendar-event-55
+DTSTART:20270201T150000Z
+SUMMARY:Lecture 4 [PHYS 1310 Spring 2027]
+URL;VALUE=URI:https://canvas.example.edu/calendar?event_id=55
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20270120T000000Z
+UID:event-assignment-201
+DTSTART:20270215T055900Z
+SUMMARY:Reading response\, week 4 [ENGL 2200]
+URL;VALUE=URI:https://canvas.example.edu/courses/2/assignments/201
+END:VEVENT
+BEGIN:VEVENT
+DTSTAMP:20270120T000000Z
+UID:event-assignment-202
+DTSTART:20270220T055900Z
+SUMMARY:Peer feedback round 1 [ENGL 2200]
+URL;VALUE=URI:https://canvas.example.edu/courses/2/assignments/202
+END:VEVENT
+END:VCALENDAR

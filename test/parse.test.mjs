@@ -32,7 +32,7 @@ test("kinds", () => {
   assert.equal(kindOf("Final research paper"), "paper");
   assert.equal(kindOf("Final project demo"), "project");
   assert.equal(kindOf("Midterm 2"), "midterm");
-  assert.equal(kindOf("Lab report 3"), "paper");
+  assert.equal(kindOf("Lab report 3"), "lab");
   assert.equal(kindOf("HW3 due 2/8"), "pset");
   assert.equal(kindOf("Office hours"), null);
 });

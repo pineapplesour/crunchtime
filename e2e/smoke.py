@@ -42,7 +42,17 @@ with sync_playwright() as p:
         check(pg.input_value("#term-start") == "2027-01-25", f"{name}: week 1 start found from CHEM table")
         pres = pg.eval_on_selector_all("#rv-courses .item", "els => els.filter(e => e.querySelector('.t').value.startsWith('Presentations')).map(e => e.querySelector('input[type=date]').value)")
         check(pres == ["2027-04-14"], f"{name}: 'week 12 Wednesday' -> Apr 14 ({pres})")
+        miss = pg.locator(".missing")
+        check(miss.count() >= 1 and "lab" in miss.first.text_content().lower(), f"{name}: CS grading line 'Labs 10%' with no date is reported")
         shot(pg, f"{name}-3-review")
+        miss.first.locator("button.btn").click(); pg.wait_for_timeout(200)
+        check(pg.locator("#rv-count").text_content() == "37" and pg.locator(".missing").count() == 0, f"{name}: 'Add it' adds a dated-later row")
+        sw = pg.locator(".order .link").first
+        before_d = pg.eval_on_selector_all("#rv-courses .item input[type=date]", "els => els.map(e => e.value).join()")
+        sw.click(); pg.wait_for_timeout(200)
+        after_d = pg.eval_on_selector_all("#rv-courses .item input[type=date]", "els => els.map(e => e.value).join()")
+        check(before_d != after_d and "day/month" in pg.locator(".order").first.text_content(), f"{name}: day/month switch re-reads dates")
+        pg.locator(".order .link").first.click(); pg.wait_for_timeout(200)
         pg.click("#rv-courses .item.check .from summary") if pg.query_selector("#rv-courses .item.check") else None
         # edit one weight; it should stick
         first = pg.query_selector("#rv-courses .item .num input"); first.fill("7"); first.dispatch_event("change")
