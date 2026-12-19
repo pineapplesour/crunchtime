@@ -1,0 +1,26 @@
+CHEM 2410: Organic Chemistry I
+Spring 2027 - Tue/Thu 9:00-10:15, Science Hall 120
+
+Grading
+Problem sets (5) ............ 20%
+Midterm 1 ................... 20%
+Midterm 2 ................... 20%
+Final exam (cumulative) ..... 35%
+Participation ............... 5%
+
+Schedule (week 1 starts Monday, January 25)
+Week | Date | Topic | Due
+1 | Jan 26 | Structure and bonding |
+2 | Feb 2 | Acids and bases | PS 1 due
+3 | Feb 9 | Alkanes, conformations |
+4 | Feb 16 | Stereochemistry | PS 2 due
+5 | Feb 23 | Review | Midterm 1 (Feb 25, in class)
+6 | Mar 2 | SN1/SN2 |
+7 | Mar 9 | Elimination | PS 3 due
+8 | Mar 16 | Spring break - no class |
+9 | Mar 23 | Alkenes | PS 4 due
+10 | Mar 30 | Alkynes | Midterm 2 (Apr 1, in class)
+11 | Apr 6 | Spectroscopy |
+12 | Apr 13 | NMR | PS 5 due
+13 | Apr 20 | Review |
+Final exam: Thursday, May 6, 8:00-11:00 AM

@@ -1,0 +1,9 @@
+{
+  "name": "crunchtime",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Drop in your syllabi, see your crunch weeks before they happen, and get a start date for every deadline.",
+  "scripts": { "test": "node --test test/*.test.mjs", "serve": "python3 tools/serve.py 8080" },
+  "license": "MIT"
+}
