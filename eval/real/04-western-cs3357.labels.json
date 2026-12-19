@@ -1,0 +1,16 @@
+{"url": "https://www.csd.uwo.ca/undergraduate/current/courses/CS-3357A-Fall-2026-Redacted.pdf",
+ "university": "Western University (Canada)",
+ "course": "COMPSCI 3357A Computer Networks I, Fall 2026",
+ "term_start_monday": "2026-09-07",
+ "day_first": false,
+ "deadlines": [
+  {"title": "Quiz 1", "kind": "quiz", "due": "2026-09-24", "week": null, "weight_percent": 5, "evidence": "Quiz # 1 (Tentative) Thursday, September 24, 2026", "note": "Tentative date."},
+  {"title": "Assignment 1", "kind": "pset", "due": "2026-10-09", "week": null, "weight_percent": 10, "evidence": "Assignment #1 September 24, 2026 October 9, 2026", "note": "Row lists assigned date then due date; due is the second date (tentative)."},
+  {"title": "Quiz 2", "kind": "quiz", "due": "2026-10-22", "week": null, "weight_percent": 5, "evidence": "Quiz # 2 (Tentative) Thursday, October 22, 2026", "note": "Tentative date."},
+  {"title": "Midterm Test", "kind": "midterm", "due": "2026-10-26", "week": null, "weight_percent": 15, "evidence": "A midterm test is planned to be held at on Monday, October 26th, during regular class hours.", "note": "Year not in sentence; from Fall 2026 term."},
+  {"title": "Assignment 2", "kind": "pset", "due": "2026-10-30", "week": null, "weight_percent": 12, "evidence": "Assignment #2 October 9, 2026 October 30, 2026"},
+  {"title": "Assignment 3", "kind": "pset", "due": "2026-11-20", "week": null, "weight_percent": 15, "evidence": "Assignment #3 October 30, 2026 November 20, 2026"},
+  {"title": "Final Exam", "kind": "final", "due": null, "week": null, "weight_percent": 30, "evidence": "The final exam will be scheduled by the University. The exam period is from December 11 to 22", "note": "Only an exam-period window (2026-12-11 to 2026-12-22) is given."}
+ ],
+ "notes": "Classes begin Wednesday Sept 9, 2026. Attendance/participation iClicker (8%) is per-lecture, not dated; excluded. Trap: assignment rows contain both assigned and due dates."
+}

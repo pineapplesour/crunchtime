@@ -1,0 +1,13 @@
+{"url": "https://www1.essex.ac.uk/modules/default.aspx?coursecode=GV225&level=5&period=AU&campus=CO&year=25",
+ "university": "University of Essex (UK)",
+ "course": "GV225-5-AU International Economic Development, Autumn 2025/26",
+ "term_start_monday": "2025-09-29",
+ "day_first": true,
+ "deadlines": [
+  {"title": "Essay 1 Draft Outline", "kind": "paper", "due": "2025-10-31", "week": null, "weight_percent": 0, "evidence": "Essay 1 Draft Outline | 31/10/2025 | 0%", "note": "Listed as an assessment item but weighted 0% (formative)."},
+  {"title": "Essay 1 Final Essay", "kind": "paper", "due": "2025-11-21", "week": null, "weight_percent": 50, "evidence": "Essay 1 Final Essay | 21/11/2025 | 50%"},
+  {"title": "Essay 2 Draft Outline", "kind": "paper", "due": "2025-12-05", "week": null, "weight_percent": 0, "evidence": "Essay 2 Draft Outline | 05/12/2025 | 0%", "note": "Listed as an assessment item but weighted 0% (formative)."},
+  {"title": "Essay 2 Final Essay", "kind": "paper", "due": "2026-01-09", "week": null, "weight_percent": 50, "evidence": "Essay 2 Final Essay | 09/01/2026 | 50%", "note": "Falls after the module end date (12 Dec 2025)."}
+ ],
+ "notes": "Module directory page (not a narrative syllabus). Start date Thursday 02 October 2025 -> Monday 2025-09-29. 100% coursework, no exam. 'Overall assessment' and 'Reassessment' tables show 100%/0% split and are not deadlines. DD/MM/YYYY dates."
+}

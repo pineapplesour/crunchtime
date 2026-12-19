@@ -1,0 +1,99 @@
+{
+ "url": "https://cseweb.ucsd.edu/classes/fa25/cse105-a/",
+ "university": "University of California San Diego",
+ "course": "CSE 105 Theory of Computation, Fall 2025",
+ "term_start_monday": "2025-09-29",
+ "day_first": false,
+ "deadlines": [
+  {
+   "title": "Homework 1",
+   "kind": "pset",
+   "due": "2025-10-06",
+   "week": 2,
+   "weight_percent": 2.14,
+   "evidence": "Homework 1, due 10/6",
+   "note": "Homework 15% over 7 sets with lowest dropped (15/7=2.14 nominal, effectively 2.5 each for 6 counted)."
+  },
+  {
+   "title": "Homework 2",
+   "kind": "pset",
+   "due": "2025-10-13",
+   "week": 3,
+   "weight_percent": 2.14,
+   "evidence": "Homework 2, due 10/13",
+   "note": "Homework 15% over 7 sets with lowest dropped (15/7=2.14 nominal, effectively 2.5 each for 6 counted)."
+  },
+  {
+   "title": "Homework 3",
+   "kind": "pset",
+   "due": "2025-10-20",
+   "week": 4,
+   "weight_percent": 2.14,
+   "evidence": "Homework 3, due 10/20",
+   "note": "Homework 15% over 7 sets with lowest dropped (15/7=2.14 nominal, effectively 2.5 each for 6 counted)."
+  },
+  {
+   "title": "Midterm 1 (in class)",
+   "kind": "midterm",
+   "due": "2025-10-27",
+   "week": 5,
+   "weight_percent": 35,
+   "evidence": "Week 5 | 10/27/2025 | Midterm 1 (in class)",
+   "note": "Midterms 35% total, best of the two counts."
+  },
+  {
+   "title": "Homework 4",
+   "kind": "pset",
+   "due": "2025-11-03",
+   "week": 6,
+   "weight_percent": 2.14,
+   "evidence": "Homework 4, due 11/3",
+   "note": "Homework 15% over 7 sets with lowest dropped (15/7=2.14 nominal, effectively 2.5 each for 6 counted)."
+  },
+  {
+   "title": "Homework 5",
+   "kind": "pset",
+   "due": "2025-11-10",
+   "week": 7,
+   "weight_percent": 2.14,
+   "evidence": "Homework 5, due 11/10",
+   "note": "Homework 15% over 7 sets with lowest dropped (15/7=2.14 nominal, effectively 2.5 each for 6 counted)."
+  },
+  {
+   "title": "Midterm 2 (in class)",
+   "kind": "midterm",
+   "due": "2025-11-17",
+   "week": 8,
+   "weight_percent": 35,
+   "evidence": "Week 8 | 11/17/2025 | Midterm 2 (in class)",
+   "note": "Midterms 35% total, best of the two counts."
+  },
+  {
+   "title": "Homework 6",
+   "kind": "pset",
+   "due": "2025-11-24",
+   "week": 9,
+   "weight_percent": 2.14,
+   "evidence": "Homework 6, due 11/24",
+   "note": "Homework 15% over 7 sets with lowest dropped (15/7=2.14 nominal, effectively 2.5 each for 6 counted)."
+  },
+  {
+   "title": "Homework 7",
+   "kind": "pset",
+   "due": "2025-12-05",
+   "week": 10,
+   "weight_percent": 2.14,
+   "evidence": "Homework 7, due 12/5",
+   "note": "Homework 15% over 7 sets with lowest dropped (15/7=2.14 nominal, effectively 2.5 each for 6 counted). HW7 due Friday 12/5 per homework list; not shown in schedule table (all other HW due Mondays)."
+  },
+  {
+   "title": "Final exam",
+   "kind": "final",
+   "due": "2025-12-11",
+   "week": null,
+   "weight_percent": 50,
+   "evidence": "Finals week | 12/11/2025 | Final exam"
+  }
+ ],
+ "notes": "Homework list uses M/D without year; schedule table uses MM/DD/YYYY. Week 1 row starts 09/29/2025. In-class participation is bonus, excluded."
+}

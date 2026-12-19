@@ -1,0 +1,12 @@
+{"url": "https://outlines.utas.edu.au/2025/LAW/LAW382/LAW354_Semester%202.mhtml",
+ "university": "University of Tasmania (Australia)",
+ "course": "LAW354 Property Law, Semester 2 2025",
+ "term_start_monday": null,
+ "day_first": true,
+ "deadlines": [
+  {"title": "Assessment Task 1: Quiz", "kind": "quiz", "due": null, "week": 6, "weight_percent": 10, "evidence": "Assessment Task 1: | Quiz | Week 6 | 10 %"},
+  {"title": "Assessment Task 2: Essay (1,500 words)", "kind": "paper", "due": null, "week": 9, "weight_percent": 40, "evidence": "Assessment Task 2: | Essay | Week 9 | 40 %"},
+  {"title": "Assessment Task 4: Final Exam", "kind": "final", "due": null, "week": null, "weight_percent": 40, "evidence": "Assessment Task 4: | Final Exam | Exam Period | 40 %", "note": "Only 'Exam Period'; no date."}
+ ],
+ "notes": "Week-only schedule with no calendar dates and no term start in document; all due dates null by design. Workshop Participation (10%, 'Refer to Assessment Description') excluded as not dated. Saved as .html although the server URL ends in .mhtml (content is plain HTML). Table-heavy HTML."
+}

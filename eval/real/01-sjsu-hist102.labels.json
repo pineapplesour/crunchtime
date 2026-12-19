@@ -1,0 +1,14 @@
+{"url": "https://www.sjsu.edu/history/docs/1.SYLLABI/fall2025/SJSU%20Official%20Syllabus%20Hist102F25.pdf",
+ "university": "San Jose State University",
+ "course": "HIST 102 (Historiography), Fall 2025",
+ "term_start_monday": "2025-08-18",
+ "day_first": false,
+ "deadlines": [
+  {"title": "Midterm Exam", "kind": "midterm", "due": "2025-10-13", "week": null, "weight_percent": 20, "evidence": "IN CLASS ON OCTOBER 13 (20% of grade)"},
+  {"title": "Essay (draft, 12-15 pages)", "kind": "paper", "due": "2025-10-28", "week": null, "weight_percent": 10, "evidence": "DUE TUESDAY, OCTOBER 28, AT 11:59 PM ON CANVAS: ESSAY (12-15 PAGES), worth of 10% of course grade."},
+  {"title": "Peer review of two student essays", "kind": "paper", "due": "2025-11-08", "week": null, "weight_percent": null, "evidence": "a peer review of two student essays due Saturday, November 8, 11:59 pm on Canvas", "note": "Counts inside the 25% participation grade; no separate weight."},
+  {"title": "Revised Essay (12-15 pages)", "kind": "paper", "due": "2025-12-10", "week": null, "weight_percent": 25, "evidence": "DUE WEDNESDAY, DECEMBER 10, AT 11:59 PM ON CANVAS: REVISED ESSAY (12-15 PAGES), worth 25% of course grade."},
+  {"title": "Final Exam", "kind": "final", "due": "2025-12-12", "week": null, "weight_percent": 20, "evidence": "FRIDAY, DECEMBER 12, 10:45AM-12:45PM, FINAL EXAM, worth 20% of course grade."}
+ ],
+ "notes": "Aug 25 at-home reflection excluded: syllabus says it won't be graded. Year inferred from Fall 2025 (file path fall2025)."
+}

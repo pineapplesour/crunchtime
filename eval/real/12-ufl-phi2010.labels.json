@@ -1,0 +1,14 @@
+{"url": "https://curriculum.aa.ufl.edu/media/undergradaaufledu/gen-ed/ge-core-syllabi/ge-syllabi-2025/14239.pdf",
+ "university": "University of Florida",
+ "course": "PHI 2010 Introduction to Philosophy, Spring 2025",
+ "term_start_monday": "2025-01-13",
+ "day_first": false,
+ "deadlines": [
+  {"title": "Argument Exam", "kind": "midterm", "due": "2025-02-03", "week": 4, "weight_percent": 10, "evidence": "Week 4 M 2/3 Argument Exam"},
+  {"title": "Paper 1 (1000 words)", "kind": "paper", "due": "2025-02-21", "week": 6, "weight_percent": 15, "evidence": "The first paper (1000 words) will be due Friday, February 21"},
+  {"title": "Paper 2 (1500 words)", "kind": "paper", "due": "2025-03-28", "week": 10, "weight_percent": 20, "evidence": "the second paper (1500 words) Friday, March 28"},
+  {"title": "Paper 3 (1500 words)", "kind": "paper", "due": "2025-04-23", "week": 14, "weight_percent": 20, "evidence": "the third paper (1500 words) Friday, April 23.", "note": "Internal inconsistency: prose says 'Friday, April 23' but Apr 23 2025 is a Wednesday and the schedule lists 'W 4/23 Review / Paper 3 due'. Date 2025-04-23 is consistent in both."},
+  {"title": "Final Exam", "kind": "final", "due": "2025-04-30", "week": null, "weight_percent": 25, "evidence": "It will take place on April 30 from 10 am to 12 noon."}
+ ],
+ "notes": "Year missing everywhere; inferred 2025 from 'Spring 2025'. Week numbering skips Spring Break (Week 9 -> Spring Break -> Week 10). Excluded: weekly Reading Posts (Mondays 9am from Feb 2, 10 x 5pts) and Exit Tickets (Wednesdays from Jan 29, 12 opportunities) - recurring, together 10%; 'Complete Exercises I/II' (1/24, 1/31) not listed in grading."
+}

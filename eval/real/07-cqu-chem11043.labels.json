@@ -1,0 +1,12 @@
+{"url": "https://handbook.cqu.edu.au/facet/unit-profiles/profile/CHEM11043/2025/HT1.pdf",
+ "university": "CQUniversity (Central Queensland University, Australia)",
+ "course": "CHEM11043 Atoms, Molecules and Matter, Term 1 2025",
+ "term_start_monday": "2025-03-10",
+ "day_first": true,
+ "deadlines": [
+  {"title": "Assessment 1 - Online Quiz", "kind": "quiz", "due": "2025-03-31", "week": 4, "weight_percent": 30, "evidence": "Assessment 1 - Online Quiz, opens Week 2 Friday (21 March 2025) at 12:00 pm AEST and closes Week 4 Monday (31 March 2025) 11:55 pm AEST", "note": "Due = close date; opens 2025-03-21 (week 2) is not the deadline."},
+  {"title": "Assessment 2 - Calculations and Short Answer Questions", "kind": "pset", "due": "2025-05-07", "week": 8, "weight_percent": 40, "evidence": "Week 8 Wednesday (7 May 2025) 11:55 pm AEST", "note": "'Return Date to Students Week 11 Friday (30 May 2025)' is NOT a deadline. Week numbering skips a Vacation Week (14 Apr), so Week 8 != term_start + 7 weeks."},
+  {"title": "Assessment 4 - Timed 3-h Online Test", "kind": "final", "due": "2025-06-06", "week": 12, "weight_percent": 30, "evidence": "It will be available from 10 am AEST Thursday 5 June 2025 and will close 3 hours after commencing the test or at 10 am AEST Friday 6 June 2025", "note": "End-of-unit test (covers topics 17-25, held week 12 not exam week); kind could arguably be midterm. Opens 2025-06-05."}
+ ],
+ "notes": "Assessment 3 (Laboratory competency + 2 lab quizzes) is Pass/Fail and due 'within a week of attending the residential school' - no fixed date, excluded. Assessment 2 questions document release (Week 5, 9 April) is not graded. Dates written as 'Week N Weekday (D Month YYYY)'."
+}

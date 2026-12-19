@@ -1,0 +1,14 @@
+{"url": "https://course-outlines.laps.yorku.ca/files/2025/01/ECON3210-Winter-2025-Syllabus-Petronijevic.pdf",
+ "university": "York University (Canada)",
+ "course": "ECON 3210 Introduction to Econometrics, Winter 2025",
+ "term_start_monday": "2025-01-06",
+ "day_first": false,
+ "deadlines": [
+  {"title": "Assignment 1", "kind": "pset", "due": null, "week": null, "weight_percent": 5, "evidence": "Assignment 1 To be announced in class 5%", "note": "Date TBA."},
+  {"title": "Assignment 2", "kind": "pset", "due": null, "week": null, "weight_percent": 5, "evidence": "Assignment 2 To be announced in class 5%", "note": "Date TBA."},
+  {"title": "Assignment 3", "kind": "pset", "due": null, "week": null, "weight_percent": 5, "evidence": "Assignment 3 To be announced in class 5%", "note": "Date TBA."},
+  {"title": "Midterm Exam", "kind": "midterm", "due": "2025-02-10", "week": 6, "weight_percent": 35, "evidence": "Midterm Exam Monday, February 10, 2025 35%", "note": "Weight drops to 17.5% if final exam score is higher (alternative scheme)."},
+  {"title": "Final Exam", "kind": "final", "due": null, "week": null, "weight_percent": 50, "evidence": "Final Exam T o be scheduled by the University 50%", "note": "Scheduled by university; 67.5% under alternative scheme."}
+ ],
+ "notes": "Only one concretely dated graded item; useful as a TBA / null-date case. Grading table appears twice (two weighting schemes)."
+}

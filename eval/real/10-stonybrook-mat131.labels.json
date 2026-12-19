@@ -1,0 +1,124 @@
+{
+ "url": "https://www.math.stonybrook.edu/~markmclean/MAT131-fall2025-public.html",
+ "university": "Stony Brook University",
+ "course": "MAT 131 Calculus I, Fall 2025",
+ "term_start_monday": "2025-08-25",
+ "day_first": false,
+ "deadlines": [
+  {
+   "title": "Homework 1 (Paper and WebAssign)",
+   "kind": "pset",
+   "due": "2025-09-05",
+   "week": null,
+   "weight_percent": 1,
+   "evidence": "Both Paper and Webassign Homework 1 due 9/5 at 5pm.",
+   "note": "Homework 10% over 10 sets = 1% each (paper + WebAssign parts share one due date). Due date appears in the row of the week it is assigned, one week earlier."
+  },
+  {
+   "title": "Homework 2 (Paper and WebAssign)",
+   "kind": "pset",
+   "due": "2025-09-12",
+   "week": null,
+   "weight_percent": 1,
+   "evidence": "Both Paper and Webassign Homework 2 due 9/12 at 5pm.",
+   "note": "Homework 10% over 10 sets = 1% each (paper + WebAssign parts share one due date). Due date appears in the row of the week it is assigned, one week earlier."
+  },
+  {
+   "title": "Homework 3 (Paper and WebAssign)",
+   "kind": "pset",
+   "due": "2025-09-19",
+   "week": null,
+   "weight_percent": 1,
+   "evidence": "Both Paper and Webassign Homework 3 due 9/19 at 5pm.",
+   "note": "Homework 10% over 10 sets = 1% each (paper + WebAssign parts share one due date). Due date appears in the row of the week it is assigned, one week earlier."
+  },
+  {
+   "title": "Homework 4 (Paper and WebAssign)",
+   "kind": "pset",
+   "due": "2025-09-26",
+   "week": null,
+   "weight_percent": 1,
+   "evidence": "Both Paper and Webassign Homework 4 due 9/26 at 5pm.",
+   "note": "Homework 10% over 10 sets = 1% each (paper + WebAssign parts share one due date). Due date appears in the row of the week it is assigned, one week earlier."
+  },
+  {
+   "title": "Midterm Exam 1",
+   "kind": "midterm",
+   "due": "2025-09-30",
+   "week": null,
+   "weight_percent": 25,
+   "evidence": "Midterm Exam 1 | 9/30/2025 | 8:15 - 9:35 PM"
+  },
+  {
+   "title": "Homework 5 (Paper and WebAssign)",
+   "kind": "pset",
+   "due": "2025-10-10",
+   "week": null,
+   "weight_percent": 1,
+   "evidence": "Both Paper and Webassign Homework 5 due 10/10 at 5pm",
+   "note": "Homework 10% over 10 sets = 1% each (paper + WebAssign parts share one due date). Due date appears in the row of the week it is assigned, one week earlier."
+  },
+  {
+   "title": "Homework 6 (Paper and WebAssign)",
+   "kind": "pset",
+   "due": "2025-10-24",
+   "week": null,
+   "weight_percent": 1,
+   "evidence": "Both Paper and Webassign Homework 6 due 10/24 at 5pm.",
+   "note": "Homework 10% over 10 sets = 1% each (paper + WebAssign parts share one due date). Due date appears in the row of the week it is assigned, one week earlier."
+  },
+  {
+   "title": "Homework 7 (Paper and WebAssign)",
+   "kind": "pset",
+   "due": "2025-10-31",
+   "week": null,
+   "weight_percent": 1,
+   "evidence": "Both Paper and Webassign Homework 7 due 10/31 at 5pm.",
+   "note": "Homework 10% over 10 sets = 1% each (paper + WebAssign parts share one due date). Due date appears in the row of the week it is assigned, one week earlier."
+  },
+  {
+   "title": "Midterm Exam 2",
+   "kind": "midterm",
+   "due": "2025-11-05",
+   "week": null,
+   "weight_percent": 25,
+   "evidence": "Midterm Exam 2 | 11/5/2025 | 8:15 - 9:35 PM"
+  },
+  {
+   "title": "Homework 8 (Paper and WebAssign)",
+   "kind": "pset",
+   "due": "2025-11-14",
+   "week": null,
+   "weight_percent": 1,
+   "evidence": "Both Paper and Webassign Homework 8 due 11/14 at 5pm",
+   "note": "Homework 10% over 10 sets = 1% each (paper + WebAssign parts share one due date). Due date appears in the row of the week it is assigned, one week earlier."
+  },
+  {
+   "title": "Homework 9 (Paper and WebAssign)",
+   "kind": "pset",
+   "due": "2025-11-21",
+   "week": null,
+   "weight_percent": 1,
+   "evidence": "Both Paper and Webassign Homework 9 due 11/21 at 5pm.",
+   "note": "Homework 10% over 10 sets = 1% each (paper + WebAssign parts share one due date). Due date appears in the row of the week it is assigned, one week earlier."
+  },
+  {
+   "title": "Homework 10 (Paper and WebAssign)",
+   "kind": "pset",
+   "due": "2025-11-28",
+   "week": null,
+   "weight_percent": 1,
+   "evidence": "Both Paper and Webassign Homework 10 due 11/28 at 5pm.",
+   "note": "Homework 10% over 10 sets = 1% each (paper + WebAssign parts share one due date). Due date appears in the row of the week it is assigned, one week earlier."
+  },
+  {
+   "title": "Final Exam",
+   "kind": "final",
+   "due": "2025-12-15",
+   "week": null,
+   "weight_percent": 40,
+   "evidence": "Final Exam | 12/15/2025 | 11:15 AM - 1:45 PM"
+  }
+ ],
+ "notes": "Schedule rows are date ranges (M/D-M/D, no year); homework due dates are M/D without year (2025 from Fall 2025). Exams appear both in exam table and schedule."
+}

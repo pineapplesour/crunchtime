@@ -1,0 +1,101 @@
+{
+ "url": "https://cspages.ucalgary.ca/~richard.zhao1/outlines/CPSC_599.11_Winter2025.pdf",
+ "university": "University of Calgary",
+ "course": "CPSC 599.11 Special Topics: Applied AI in Games, Winter 2025",
+ "term_start_monday": null,
+ "day_first": false,
+ "deadlines": [
+  {
+   "title": "Assignment 1",
+   "kind": "pset",
+   "due": "2025-01-24",
+   "week": null,
+   "weight_percent": 4,
+   "evidence": "Assignment 1 4% Jan 24 2025"
+  },
+  {
+   "title": "Assignment 2",
+   "kind": "pset",
+   "due": "2025-01-31",
+   "week": null,
+   "weight_percent": 4,
+   "evidence": "Assignment 2 4% Jan 31 2025"
+  },
+  {
+   "title": "Assignment 3",
+   "kind": "pset",
+   "due": "2025-02-07",
+   "week": null,
+   "weight_percent": 4,
+   "evidence": "Assignment 3 4% Feb 07 2025"
+  },
+  {
+   "title": "Assignment 4",
+   "kind": "pset",
+   "due": "2025-02-14",
+   "week": null,
+   "weight_percent": 4,
+   "evidence": "Assignment 4 4% Feb 14 2025"
+  },
+  {
+   "title": "Assignment 5",
+   "kind": "pset",
+   "due": "2025-02-28",
+   "week": null,
+   "weight_percent": 4,
+   "evidence": "Assignment 5 4% Feb 28 2025"
+  },
+  {
+   "title": "Midterm Exam (take-home, 24h)",
+   "kind": "midterm",
+   "due": "2025-03-07",
+   "week": null,
+   "weight_percent": 20,
+   "evidence": "Mar 07 2025 at 10:00 am",
+   "note": "PDF table row is split: date line 'Mar 07 2025 at 10:00 am' precedes 'Midterm Exam 1 20% online (1 Days)'. Take-home, 24h window from 10am."
+  },
+  {
+   "title": "Course Project Presentation 1",
+   "kind": "presentation",
+   "due": "2025-03-11",
+   "week": null,
+   "weight_percent": 5,
+   "evidence": "Course Project Presentation 1 2 5% Mar 11 2025",
+   "note": "Footnote: In class (March 11 or March 13)."
+  },
+  {
+   "title": "Course Project Proposal",
+   "kind": "project",
+   "due": "2025-03-14",
+   "week": null,
+   "weight_percent": 10,
+   "evidence": "Course Project Proposal 10% Mar 14 2025"
+  },
+  {
+   "title": "Course Project Play Test",
+   "kind": "project",
+   "due": "2025-04-02",
+   "week": null,
+   "weight_percent": 5,
+   "evidence": "Course Project Play Test 3 5% Apr 02 2025"
+  },
+  {
+   "title": "Course Project Presentation 2",
+   "kind": "presentation",
+   "due": "2025-04-08",
+   "week": null,
+   "weight_percent": 10,
+   "evidence": "Course Project Presentation 2 4 10% Apr 08 2025",
+   "note": "Footnote: In class (April 8 or April 10)."
+  },
+  {
+   "title": "Course Project Final Report",
+   "kind": "project",
+   "due": "2025-04-25",
+   "week": null,
+   "weight_percent": 30,
+   "evidence": "Course Project Final Report 30% Apr 25 2025"
+  }
+ ],
+ "notes": "Footnote superscripts (1-4) are glued to titles in extracted text. Term start not stated in document."
+}

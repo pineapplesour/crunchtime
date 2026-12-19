@@ -1,0 +1,17 @@
+{"url": "https://inside.tamuc.edu/academics/cvSyllabi/syllabi/202580/83832.pdf",
+ "university": "East Texas A&M University (formerly Texas A&M University-Commerce)",
+ "course": "PSY 2315 Psychology of Adjustment (online), Fall 2025",
+ "term_start_monday": "2025-08-25",
+ "day_first": false,
+ "deadlines": [
+  {"title": "Syllabus Quiz", "kind": "quiz", "due": "2025-08-31", "week": 1, "weight_percent": 5, "evidence": "1 – August 25 to 31 Syllabus & Ch 1: Adjustment Syllabus Quiz", "note": "Only available the first week; due date = last day of week 1 range."},
+  {"title": "Exam 1", "kind": "midterm", "due": "2025-09-28", "week": 5, "weight_percent": 20, "evidence": "5 – Sept 22 to 28 Ch 5: Mindfulness Exam 1", "note": "Exams available Monday-Sunday of the assigned week, must be completed by 11:59 PM Sunday."},
+  {"title": "Discussion 1", "kind": "paper", "due": "2025-10-05", "week": 6, "weight_percent": 5, "evidence": "6 – Sept 29 to Oct 5 Ch 6: Stress, Health, Well-Being Discussion 1", "note": "Online discussion post; exact due day not stated, assumed end of the week range."},
+  {"title": "Discussion 2", "kind": "paper", "due": "2025-10-26", "week": 9, "weight_percent": 5, "evidence": "9 – Oct 20 to 26 Ch 9: School Discussion 2", "note": "Online discussion post; exact due day not stated, assumed end of the week range."},
+  {"title": "Exam 2", "kind": "midterm", "due": "2025-11-02", "week": 10, "weight_percent": 20, "evidence": "10 – Oct 27 to Nov 2 Ch 10: Work & Vocation Exam 2"},
+  {"title": "Discussion 3", "kind": "paper", "due": "2025-11-23", "week": 13, "weight_percent": 5, "evidence": "13 – Nov 17 to 23 Ch 13: Dysfunction Discussion 3", "note": "Online discussion post; exact due day not stated, assumed end of the week range."},
+  {"title": "Exam 3", "kind": "midterm", "due": "2025-12-07", "week": 15, "weight_percent": 20, "evidence": "15 – Dec 1 to 7 Ch14: The Future Exam 3"},
+  {"title": "Final Exam", "kind": "final", "due": "2025-12-12", "week": 16, "weight_percent": 20, "evidence": "available only from Monday, December 8, through Friday, December 12, closing at 11:59 PM on the final day."}
+ ],
+ "notes": "Schedule is week ranges with dates (no single due dates); dates are end-of-window."
+}
