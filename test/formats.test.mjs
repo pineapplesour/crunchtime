@@ -234,3 +234,15 @@ test("'First class: Tuesday January 5' sets week 1; a graded exam 'in the May ex
   const uk = parseSyllabus("HIST 2001 2026/27 semester 2\nExam (25%) in the May exam period\nEssay (75%) due 14/03/2027");
   assert.ok(uk.unused.some((u) => /exam period/.test(u.line)));
 });
+
+// r09 reviewer inputs
+test("an ordinal at the end of one line never eats the next line", () => {
+  const r = parseSyllabus("MATH 101 Spring 2027\nProblem set 1 handed in at start of lecture on Tuesday the 9th of February\nThe first midterm takes place in the evening of 3/3 (7-9pm, room TBA).");
+  assert.deepEqual(r.items.map((i) => [i.due, i.kind]), [["2027-02-09", "pset"], ["2027-03-03", "midterm"]]);
+});
+test("CSV rows with a Weight column; late penalties are not weights", () => {
+  const r = parseSyllabus("CS 101 Spring 2027\nDeliverable,Release,Due,Weight\nHW1,1/11,1/18,5\nProject,2/1,3/15,15\nExam,,3/1,30");
+  assert.deepEqual(r.items.map((i) => [i.title, i.due, i.weight]), [["HW1", "2027-01-18", 5], ["Exam", "2027-03-01", 30], ["Project", "2027-03-15", 15]]);
+  const l = parseSyllabus("CS 101 Spring 2027\nHW 3 due 2/14 11:59pm; late work -10%/day");
+  assert.equal(l.items[0].weight, null);
+});

@@ -38,7 +38,7 @@ const KIND_RULES = [
 ];
 // Lines that carry a date but are not graded work.
 const SKIP = /\b(will be (on|covered)|(exam|midterm|final) review|review sessions?|covers? chapters?|material for|topics? for|review for|prepare for|no (homework|quiz|lab|assignment|class|lecture|exam)s?\b|(exam|examination|review|study) (week|period)|requisites?|prepare for|no class(es)?|holiday|(?<!\b(?:before|after|until|following)\s(?:the\s)?(?:spring\s|fall\s|winter\s|reading\s|mid-?term\s)?)break|recess|thanksgiving|withdraw(al)?|add\/drop|drop deadline|last day to|office hours?|classes (begin|start|end)|first day of class|reading day|study day|university closed|campus closed|graded and returned|returned|solutions? (posted|released)|released?|posted|available|will be (posted|released)|opens?|out\b(?!\s+of\b)|discussion of|guidelines|groups? (formed|assigned)|form (your )?(groups|teams)|teams? (formed|assigned)|team formation|overview of|introduction to|intro to|feedback (will be )?(given|provided)|results? (released|available))|휴강|공휴일|보강/i;
-const POLICY = /\b(late (policy|penalty|penalties|submissions?|work|assignments?) (policy|will|are|is|may|lose|receive)|late policy|penalt(y|ies)|deduct(ed|ion)?|% off|per day (late|after)|each day (late|after)|grace period|extensions?\s+(policy|are|will|may|must|can)|regrade requests?|academic (integrity|honesty|misconduct))\b/i;
+const POLICY = /\b(late (policy|penalty|penalties|submissions?|work|assignments?) (policy|will|are|is|may|lose|receive|-)|late work\b.*%|late policy|penalt(y|ies)|deduct(ed|ion)?|% off|per day (late|after)|each day (late|after)|grace period|extensions?\s+(policy|are|will|may|must|can)|regrade requests?|academic (integrity|honesty|misconduct))\b/i;
 const EXCEPT = /\b(except|excluding|other than|but not|apart from)\b.*$|\bno \w+ (during|in|on) .*$/i;
 const NOT_GRADED = /\b(participation|attendance|engagement|extra credit|bonus|ungraded|not graded|no credit|practice|optional|self-check|for practice)\b|출석|참여도?/i;
 const DUE = /\b(due|submit(?:ted|ting)?|submission|deadline|hand(?:ed)? in|turn(?:ed)? in|closes?)\b|마감|제출/i;
@@ -68,13 +68,25 @@ function pointsToPercent(text) {
   for (const p of pieces) out[p.i][p.j] = out[p.i][p.j].replace(p.m, `${p.m} (${Math.round((p.n / total) * 1000) / 10}%)`);
   return out.map((parts) => parts.join(";")).join("\n");
 }
+// CSV with a "Weight" column: "HW1,1/11,1/18,5" -> the 5 is a percent
+function csvWeights(text) {
+  let col = -1;
+  return text.split("\n").map((l) => {
+    const cells = l.split(",");
+    if (cells.length < 3 || /,\s/.test(l)) { col = -1; return l; }
+    const h = cells.findIndex((c) => /^\s*(weight|percent(age)?|%|% of grade|worth)\s*$/i.test(c));
+    if (h >= 0) { col = h; return l; }
+    if (col >= 0 && /^\s*\d{1,2}(\.\d+)?\s*$/.test(cells[col] || "")) cells[col] = cells[col].trim() + "%";
+    return cells.join(",");
+  }).join("\n");
+}
 export function normalizeWeights(text) {
-  return pointsToPercent(text)
+  return pointsToPercent(csvWeights(text))
     // "the nineteenth of February" -> "19 of February", "February the nineteenth" -> "February 19"
-    .replace(new RegExp(`\\b${ORD_RE}\\s+of\\s+(?=${MON}\\b)`, "gi"), (m, w) => (ordNum(w) ? `${ordNum(w)} of ` : m))
-    .replace(new RegExp(`\\b${MON}\\s+(?:the\\s+)?${ORD_RE}\\b`, "gi"), (m, mon, w) => (ordNum(w) ? `${mon} ${ordNum(w)}` : m))
+    .replace(new RegExp(`\\b${ORD_RE}[ \\t]+of[ \\t]+(?=${MON}\\b)`, "gi"), (m, w) => (ordNum(w) ? `${ordNum(w)} of ` : m))
+    .replace(new RegExp(`\\b${MON}[ \\t]+(?:the[ \\t]+)?${ORD_RE}\\b`, "gi"), (m, mon, w) => (ordNum(w) ? `${mon} ${ordNum(w)}` : m))
     // "one-fifth of your grade" -> "20%"
-    .replace(/\b(?:(?:one|a)[\s-])?(fifth|quarter|third|tenth|half)\s+of\s+(?:the|your)\s+(?:final\s+|course\s+|overall\s+|total\s+)?(?:grade|mark)\b/gi, (m, f) => `${FRAC[f.toLowerCase()]}%`)
+    .replace(/\b(?:(?:one|a)[ \t-])?(fifth|quarter|third|tenth|half)[ \t]+of[ \t]+(?:the|your)[ \t]+(?:final[ \t]+|course[ \t]+|overall[ \t]+|total[ \t]+)?(?:grade|mark)\b/gi, (m, f) => `${FRAC[f.toLowerCase()]}%`)
     .replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|ten|fifteen|five)(?:[\s-](one|two|three|four|five|six|seven|eight|nine))?\s*(?:per\s?cent|percent)\b/gi,
       (_, a, b) => `${UNITS[a.toLowerCase()] + (b ? SMALL[b.toLowerCase()] : 0)}%`)
     .replace(/(\d{1,3}(?:\.\d+)?)\s*(?:per\s?cent|percent|pct)\b/gi, "$1%")
@@ -225,7 +237,7 @@ function cleanTitle(seg, dates, kind) {
   t = t.replace(/\((?:worth|counts?|weighted|weight)[^)]*\)/gi, " ").replace(/\.{3,}/g, " ").replace(/\(?\d{1,3}(?:\.\d+)?\s?%\)?/g, " ")
     .replace(/\d{1,2}(:\d\d)?\s*([-\u2013]\s*\d{1,2}(:\d\d)?\s*)?(am|pm|a\.m\.|p\.m\.)(?![a-z])|\d{1,2}:\d\d(\s*[-\u2013]\s*\d{1,2}:\d\d)?/gi, " ")
     .replace(/\b(the\s+)?(last|first|final)\s+(day|week)\s+of\s+(classes|class|term|semester|lectures?)\b/gi, " ")
-    .replace(/\b(week of|noon|midnight|end of day|eod|11:59\s*pm?)\b/gi, " ")
+    .replace(/\b(week of|noon|midnight|end of day|eod|11:59\s*pm?|handed in|turned in|(?:at\s+)?(?:the\s+)?(?:start|beginning|end) of (?:lecture|class|section))\b/gi, " ").replace(/\bfrom\s*$|\bfrom\s+(?=[,;)]|$)/gi, " ")
     .replace(/\b(the (friday|monday|tuesday|wednesday|thursday|saturday|sunday) of)\b/gi, " ").replace(/\b(due|on|by|at|before|in class|in lecture|in seminar|online|submit(ted)?|deadline|out|assigned|released|posted|is|are|will be)\b/gi, " ")
     .replace(/마감|제출|까지/g, " ")
     .replace(new RegExp(`\\b${WD}\\b\\.?`, "gi"), " ")
@@ -314,7 +326,8 @@ export function guessTermStart(text, ctx = {}) {
 function segmentsOf(line, ctx) {
   const cells = [];
   // "released Feb 3; due Wednesday the 10th" stays one piece: the due part needs the date before it
-  for (const c of line.split(/\s*(?:;(?!\s*(?:due|submit|deadline)\b)|\||\t| {3,}|\u2022)\s*/).filter(Boolean)) {
+  const csv = (line.match(/,/g) || []).length >= 2 && !/,\s/.test(line);
+  for (const c of line.split(csv ? /\s*,\s*/ : /\s*(?:;(?!\s*(?:due|submit|deadline)\b)|\||\t| {3,}|\u2022)\s*/).filter(Boolean)) {
     if (cells.length && /^\(?\d{1,3}(\.\d+)?\s?%\)?(\s*each)?$/i.test(c)) cells[cells.length - 1] += " " + c; else cells.push(c);
   }
   const out = [];
@@ -369,7 +382,8 @@ export function parseSyllabus(text, opts = {}) {
     // A row's own date applies to every cell in it ("Oct 14 | Quiz 3 | HW4 due")
     // assigned/due columns: the last date in the row is the due date
     const rowDate = lineDates.length ? lineDates[lineDates.length - 1] : null;
-    const rowWeight = countWeights(line) === 1 ? findWeight(line) : null;
+    const wLine = line.split(/;/).filter((x) => !POLICY.test(x) && !/-\s?\d+\s?%|%\s*\/\s*day|per day/i.test(x)).join(";");
+    const rowWeight = countWeights(wLine) === 1 ? findWeight(wLine) : null;
     let found = 0;
     // "Coursework | Essay 1 Final Essay | 21/11/2025": a one- or two-word type cell gives way to a cell that names the work
     const cellKinds = segs.map((x) => kindOf(x));

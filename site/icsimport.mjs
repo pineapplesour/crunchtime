@@ -8,6 +8,7 @@ const unesc = (s) => s.replace(/\\n/gi, " ").replace(/\\([,;\\])/g, "$1").trim()
 
 export function parseICS(text) {
   const events = [];
+  const tz = /^X-WR-TIMEZONE:(\S+)/mi.exec(unfold(text))?.[1]?.trim() || null;
   for (const block of unfold(text).split(/BEGIN:VEVENT/).slice(1)) {
     const body = block.split(/END:VEVENT/)[0];
     const get = (k) => { const m = new RegExp(`^${k}(;[^:\\n]*)?:(.*)$`, "mi").exec(body); return m ? { params: m[1] || "", value: m[2].trim() } : null; };
@@ -17,7 +18,13 @@ export function parseICS(text) {
     if (!m) continue;
     let d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
     // A UTC deadline at 05:59Z is 11:59 pm the evening before in US time zones; use the local date of the device.
-    if (m[4] && m[6]) { const t = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5])); d = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())); }
+    // If the calendar names its time zone (X-WR-TIMEZONE, as school exports do), use the school's date instead.
+    if (m[4] && m[6]) {
+      const t = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]));
+      let parts = null;
+      if (tz) try { parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(t).map((p) => [p.type, p.value])); } catch {}
+      d = parts ? new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day)) : new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()));
+    }
     events.push({ summary: unesc(sum.value), date: iso(d), url: url ? url.value : "", category: cat ? unesc(cat.value) : "" });
   }
   const courses = new Map();
