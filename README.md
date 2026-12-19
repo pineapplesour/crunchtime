@@ -48,7 +48,7 @@ I measured it on real syllabi, not just my own samples. Answer keys for 12 publi
 
 - First blind run on 8 of them that I had not looked at: **22 of 38 deadlines found (58%)**. My v2 parser was overfitted to the 4 I had used while building it.
 - I then used all 12 to fix the general problems it showed (week windows, table cells on separate lines, assigned-vs-due columns, "No homework this week" rows). On these 12 (now seen during development, so this is not a fair test): 66 of 69 dated deadlines found (96%), 94% with the right type, 72% with the right weight; 87% of what it finds are real deadlines.
-- **Held-out test:** 12 more syllabi from 12 other universities, keys frozen in commit `4ef59f1` before any run, scored once: **52 of 88 dated deadlines found (59%)**, 63% of those with the right type, 68% of what it finds are real deadlines. Rules tuned on one set of syllabi do not carry over well to new ones, and this is the number to trust.
+- **Held-out test:** 12 more syllabi from 12 other universities, keys frozen in commit `4ef59f1` before any run, scored once: **52 of 88 dated deadlines found (59%)**, 63% of those with the right type, 68% of what it finds are real deadlines. Rules tuned on one set of syllabi do not carry over well to new ones, and this is the number to trust. After the next rounds of fixes (made from reviewers' hand-typed inputs, not from this set), the same set gives **53 of 88 found automatically (60%)**, and **66 of 88 (75%) either found or listed under "other lines with a date"**, one click from being added. Right weight among found: 19 of 28 (68%, was 52%). (`eval/results-holdout-r05.txt`)
 
 So expect to fix rows on the Check step. The app is built around that: every row shows the line it came from, uncertain rows are marked, a grading line with no dated item ("Midterm II 20%") is flagged, and every other line that has a date but became no deadline is listed with a one-tap "Make it a deadline".
 
@@ -56,7 +56,7 @@ So expect to fix rows on the Check step. The app is built around that: every row
 
 ```bash
 python3 tools/serve.py 8080      # then open http://localhost:8080  (applies the same headers as production)
-npm test                         # 35 unit tests (Node 20+), no dependencies
+npm test                         # 39 unit tests (Node 20+), no dependencies
 node eval/run.mjs <dir> all      # accuracy on real syllabi (see eval/README.md for getting the texts)
 python e2e/smoke.py http://localhost:8080 shots/   # browser test on desktop and phone sizes (needs Playwright)
 ```

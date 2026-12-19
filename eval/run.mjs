@@ -11,7 +11,7 @@ const here = path.dirname(new URL(import.meta.url).pathname);
 const KEYDIR = split === "holdout" ? "real2" : "real";
 const keys = fs.readdirSync(path.join(here, KEYDIR)).filter((f) => f.endsWith(".labels.json")).sort()
   .filter((f) => split === "all" || split === "holdout" || (split === "dev") === DEV.includes(f.slice(0, 2)));
-const T = { gold: 0, found: 0, kindOk: 0, wGold: 0, wOk: 0, pred: 0, predOk: 0, nullGold: 0, nullFound: 0 };
+const T = { reach: 0, gold: 0, found: 0, kindOk: 0, wGold: 0, wOk: 0, pred: 0, predOk: 0, nullGold: 0, nullFound: 0 };
 const rows = [];
 for (const f of keys) {
   const key = JSON.parse(fs.readFileSync(path.join(here, KEYDIR, f), "utf8"));
@@ -32,6 +32,8 @@ for (const f of keys) {
     if (pred[j].kind === g.kind) kindOk++;
     if (g.weight_percent != null) { wGold++; if (pred[j].weight != null && Math.abs(pred[j].weight - g.weight_percent) <= 0.6) wOk++; }
   }
+  // misses the student can still reach in one click: the date sits in the "other lines with a date" list
+  T.reach += found + miss.filter((m) => (r.unused || []).some((u) => u.date === m.slice(0, 10))).length;
   const extra = pred.filter((_, k) => !used.has(k));
   const nullGold = key.deadlines.filter((d) => !d.due);
   const nullFound = nullGold.filter((g) => r.items.some((p) => !p.due && p.kind === g.kind)).length;
@@ -47,6 +49,7 @@ const pct = (a, b) => (b ? Math.round((100 * a) / b) + "%" : "-");
 console.log(`\nsplit=${split}`);
 for (const r of rows) console.log(r.join("  "));
 console.log(`deadlines found (right date): ${T.found}/${T.gold} = ${pct(T.found, T.gold)}`);
+console.log(`found, or listed under "other lines with a date" (one click to add): ${T.reach}/${T.gold} = ${pct(T.reach, T.gold)}`);
 console.log(`right kind among found: ${pct(T.kindOk, T.found)}; right weight among found with a weight: ${T.wOk}/${T.wGold} = ${pct(T.wOk, T.wGold)}`);
 console.log(`precision (found items that are real deadlines): ${T.predOk}/${T.pred} = ${pct(T.predOk, T.pred)}`);
 console.log(`week-only deadlines flagged for a date: ${T.nullFound}/${T.nullGold}`);

@@ -128,3 +128,25 @@ test("a deadline line whose date we can't read is listed, not dropped", () => {
   assert.equal(r.unused.length, 1);
   assert.equal(r.unused[0].date, null);
 });
+
+// r04 reviewer inputs
+test("several deadlines in one sentence or cell", () => {
+  const r = parseSyllabus("ECON 2000 Spring 2027\nProject proposal due 3/2, Project final due 4/27\nMidterm exams on Jan 28, Feb 18 and Mar 4 (15% each).\nFeb 2 2027 - HW 1 due, HW 2 assigned");
+  assert.deepEqual(r.items.filter((i) => i.kind === "project").map((i) => i.due), ["2027-03-02", "2027-04-27"]);
+  assert.deepEqual(r.items.filter((i) => i.kind === "midterm").map((i) => [i.title, i.due, i.weight]), [["Midterm 1", "2027-01-28", 15], ["Midterm 2", "2027-02-18", 15], ["Midterm 3", "2027-03-04", 15]]);
+  assert.deepEqual(r.items.filter((i) => i.kind === "pset").map((i) => [i.title, i.due]), [["HW 1", "2027-02-02"]]);
+});
+test("a weekly item's weight is shared unless it says each", () => {
+  const r = parseSyllabus("Spring 2027\nWeekly problem sets are due every Thursday starting Jan 14 (25%).\nFinal exam May 6");
+  const ps = r.items.filter((i) => i.kind === "pset");
+  assert.ok(Math.abs(ps.reduce((a, i) => a + i.weight, 0) - 25) < 1);
+});
+test("no year anywhere: the dates are this coming term, not last year", () => {
+  const r = parseSyllabus("Quiz 1 - 2/3\nPaper due 3/31 20%\nFinal exam 5/10", { today: "2026-12-20" });
+  assert.deepEqual(r.items.map((i) => i.due), ["2027-02-03", "2027-03-31", "2027-05-10"]);
+});
+test("table numbers stay out of titles; course codes like PHYS 1A", () => {
+  const r = parseSyllabus("PHYS 1A  Winter 2027   Prof. X\nTerm begins January 4, 2027\nEssay | 25% | due end of week 6");
+  assert.equal(r.course, "PHYS 1A");
+  assert.deepEqual(r.items.map((i) => [i.title, i.weight, i.due]), [["Essay", 25, "2027-02-12"]]);
+});

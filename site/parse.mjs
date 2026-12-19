@@ -58,7 +58,9 @@ export const iso = (d) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${p
 export const fromIso = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
 const addDays = (d, n) => new Date(d.getTime() + n * 864e5);
 const valid = (y, m, d) => { const x = new Date(Date.UTC(y, m, d)); return x.getUTCMonth() === m && x.getUTCDate() === d ? x : null; };
-const refOf = (ctx) => (ctx.termStart ? fromIso(ctx.termStart) : ctx.ref ? fromIso(ctx.ref) : new Date(Date.UTC(new Date().getUTCFullYear(), 0, 1)));
+// No year anywhere in the syllabus: the dates are most likely this term or the next one, so the window starts ~4 months ago.
+const today = (ctx) => (ctx.today ? fromIso(ctx.today) : new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate())));
+const refOf = (ctx) => (ctx.termStart ? fromIso(ctx.termStart) : ctx.ref ? fromIso(ctx.ref) : addDays(today(ctx), -75));
 
 // Pick the year so that a month/day lands inside the term window (term start - 45 days .. + 320 days).
 function withYear(m, d, y, ctx) {
@@ -169,7 +171,7 @@ function countIn(s) {
 // A short name for a sentence like "The midterm will be held on Thursday, March 4th." -> "Midterm"
 function shortTitle(seg, kind) {
   const re = KIND_RULES.find(([k]) => k === kind)?.[1];
-  const m = re && new RegExp(`(?:\\b(?:final|short|research|reading|take-home|in-class|online|group|lab|course|term)\\s+)*(?:${re.source})(?:\\s*(?:#|no\\.?)?\\s*\\d{1,2}\\b)?`, "i").exec(seg);
+  const m = re && new RegExp(`(?:\\b(?:final|short|research|reading|take-home|in-class|online|group|lab|course|term)\\s+)*(?:${re.source})(?:\\s*(?:#|no\\.?)?\\s*\\d{1,2}\\b(?!\\s?%|\\.\\d))?`, "i").exec(seg);
   if (!m) return KINDS[kind].label;
   const t = m[0].trim();
   return t.charAt(0).toUpperCase() + t.slice(1);
@@ -186,7 +188,7 @@ function cleanTitle(seg, dates, kind) {
     .replace(/[\s:,;]+(?=[:,;)])/g, "")
     .replace(/\b(the|of|a)\s*$/i, "")
     .replace(/^[\s\-\u2013\u2014\u2022*:|.,)(]+|[\s\-\u2013\u2014\u2022*:|.,(]+$/g, "")
-    .replace(/\s{2,}/g, " ").trim().replace(/(\s+(the|of|a|on|by))+$/i, "");
+    .replace(/\s{2,}/g, " ").trim().replace(/(\s+(the|of|a|on|by|end|start|beginning))+$/i, "").replace(/^(end|start|beginning)$/i, "");
   // Prose ("The midterm will be held ...") or leftovers: use the work's own name instead.
   if (!t || t.split(" ").length > 8 || /^(the|this|your|all|each|there|we|you|students?|it)\b/i.test(t) || !/[a-z가-힣]{2}/i.test(t)) return shortTitle(seg, kind);
   if (t.length > 70) t = t.slice(0, 67).replace(/\s\S*$/, "") + "...";
@@ -196,9 +198,9 @@ function cleanTitle(seg, dates, kind) {
 export function guessCourse(text) {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 15);
   for (const l of lines) {
-    const m = /\b([A-Z]{2,5})[\s-]?(\d{3,4}[A-Z]?)\b/.exec(l);
+    const m = /\b(?!(?:FALL|SPRING|WINTER|SUMMER|TERM|YEAR|WEEK|ROOM|UNIT|PAGE)\b)([A-Z]{2,5})[\s-]?(\d{3,4}[A-Z]{0,2}|\d{1,2}[A-Z]{1,2})\b/.exec(l);
     if (m) {
-      const rest = l.slice(m.index + m[0].length).replace(/^[\s:\-\u2013|.()]+|[\s:\-\u2013|.(]+$/g, "").trim();
+      const rest = l.slice(m.index + m[0].length).replace(/^[\s:\-\u2013\u2014|.]+/, "").split(/\s{2,}|\s[|\u2013\u2014-]\s|,\s*(?=(?:spring|summer|fall|autumn|winter)\b)/i)[0].replace(/\b(spring|summer|fall|autumn|winter)\s*(?:term|semester|quarter)?\s*'?\d{2,4}\b.*$/i, "").replace(/^[\s:\-\u2013|.()]+|[\s:\-\u2013|.(]+$/g, "").trim();
       return (m[1] + " " + m[2] + (rest && rest.length < 50 && /[a-z가-힣]{2}/i.test(rest) ? ": " + rest : "")).slice(0, 60);
     }
   }
@@ -266,16 +268,20 @@ function segmentsOf(line, ctx) {
     if (cells.length && /^\(?\d{1,3}(\.\d+)?\s?%\)?(\s*each)?$/i.test(c)) cells[cells.length - 1] += " " + c; else cells.push(c);
   }
   const out = [];
+  const undated = (x) => findDates(x, ctx).reduceRight((t, d) => t.slice(0, d.index) + " " + t.slice(d.index + d.length), x);
   for (let k = cells.length - 1; k >= 0; k--) {
     const parts = cells[k].length <= 60 ? cells[k].split(/\s*[,&]\s*/) : [];
-    if (parts.length > 1 && parts.every((x) => kindOf(x)) && new Set(parts.map(kindOf)).size > 1) cells.splice(k, 1, ...parts);
+    if (parts.length > 1 && parts.every((x) => kindOf(x)) && (new Set(parts.map(kindOf)).size > 1 || (parts.every((x) => numOf(undated(x))) && new Set(parts.map((x) => numOf(undated(x)))).size === parts.length))) cells.splice(k, 1, ...parts);
   }
   for (const c of cells) {
     // prose: one sentence at a time
     const sents = c.length > 60 ? c.split(/(?<=[a-z0-9)A-Z][.!?])\s+(?=[A-Z])/) : [c];
     for (const s of sents) {
       // a grading line with several weights and no date: "Midterm exam 25%, Final exam 35%, Homework 20%"
-      if (countWeights(s) >= 2 && !findDates(s, ctx).length) out.push(...s.split(/,\s*|\s+and\s+|\s*\+\s*/).filter((x) => x.trim()));
+      if (countWeights(s) >= 2 && !findDates(s, ctx).length) { out.push(...s.split(/,\s*|\s+and\s+|\s*\+\s*/).filter((x) => x.trim())); continue; }
+      // two deadlines in one sentence: "Project proposal due 3/2, Project final due 4/27", "the midterm is Oct 5 and the final is Dec 10"
+      const parts = findDates(s, ctx).length >= 2 ? s.split(/\s*[,;]\s*(?:and\s+)?|\s+and\s+/).filter((x) => x.trim()) : [];
+      if (parts.length > 1 && parts.every((x) => kindOf(x) && findDates(x, ctx).length)) out.push(...parts);
       else out.push(s);
     }
   }
@@ -345,6 +351,15 @@ export function parseSyllabus(text, opts = {}) {
       }
       if (weight != null && from === "above") categories.push({ kind, weight, count: countIn(seg), text: seg, lineNo });
       if (weight == null && rowWeight != null && from !== "above") weight = rowWeight;
+      // "Midterm exams on Jan 28, Feb 18 and Mar 4 (15% each)": one item per listed date
+      if (from === "line" && ds.length >= 2 && ds.every((x) => x.date && !x.range) && !/\b(assigned|released|out|posted|handed out|available|opens?)\b/i.test(seg)
+        && ds.slice(1).every((x, k) => /^[\s,;]*(?:and|&|or)?[\s,;]*$/i.test(seg.slice(ds[k].index + ds[k].length, x.index)))) {
+        const base = shortTitle(seg, kind).replace(/(\w)s$/, "$1"), each = /\beach\b|apiece/i.test(seg);
+        ds.forEach((x, k) => items.push({ title: `${base} ${k + 1}`, kind, due: x.date, rangeEnd: null, week: null, weekday: null,
+          weight: weight == null ? null : each ? weight : round1(weight / ds.length), weightFrom: weight == null ? null : each ? "line" : `line: ${weight}% / ${ds.length}`,
+          line, lineNo, confidence: "medium", flags: ["several-dates"] }));
+        found++; return;
+      }
       // Several dates in one segment usually means "out Oct 1, due Oct 8": take the one after "due" if present, else the last.
       let d = ds[ds.length - 1];
       const dueAt = seg.search(DUE);
@@ -438,7 +453,8 @@ function expandRepeats(repeats, items, ctx) {
     const dates = [];
     const step = /\b(other|second)\b|bi-?weekly/i.test(r.ev[0]) ? 14 : 7;
     for (; d <= stop && dates.length < 16; d = addDays(d, step)) dates.push(iso(d));
-    const total = /\btotal|altogether|overall|combined\b/i.test(r.seg) || r.weight == null ? r.weight : null;
+    // "Weekly problem sets ... (25%)" is the weight of all of them together unless it says "each"
+    const total = r.weight != null && !/\beach\b|apiece|\bper (week|set|quiz|lab|assignment)\b/i.test(r.seg) ? r.weight : null;
     dates.forEach((due, k) => items.push({ title: `${name} ${k + 1}`, kind: r.kind, due, week: null, weekday: null,
       weight: total != null ? round1(total / dates.length) : r.weight, weightFrom: total != null ? `line: ${total}% / ${dates.length}` : r.weight != null ? "line" : null,
       line: r.raw.trim(), lineNo: r.lineNo, confidence: "low", flags: ["repeats"] }));

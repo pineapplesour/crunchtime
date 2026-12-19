@@ -28,7 +28,7 @@ function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { 
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
 
 const tasksOf = () => S.courses.flatMap((c, ci) => c.items.filter((i) => !i.removed).map((i) => ({ ...i, id: c.id + "." + i.id, uid: c.id + "." + i.id, course: c.short, ci })));
-const shortName = (name) => { const m = /^([A-Z]{2,5} \d{3,4}[A-Z]?)/.exec(name); return m ? m[1] : name.slice(0, 18); };
+const shortName = (name) => { const m = /^([A-Z]{2,5} (?:\d{3,4}[A-Z]{0,2}|\d{1,2}[A-Z]{1,2}))\b/.exec(name); return m ? m[1] : name.split(/[:(]/)[0].trim().slice(0, 18); };
 
 function addCourse(text, fileName, dayFirst) {
   // Each syllabus keeps its own "week 1": two courses from different terms must not share one.
@@ -162,6 +162,9 @@ function renderReview() {
         el("div", {}, el("button", { class: "btn ghost small", onclick: () => { c.items.push({ id: "i" + S.seq++, title: u.text.replace(/\(?\d{1,3}(\.\d+)?\s?%\)?/g, "").replace(/[:.\-\s]+$/, "").trim().slice(0, 60) || KINDS[u.kind].label, kind: u.kind, due: null, weight: u.weight, line: u.text, confidence: "high", flags: [], edited: true }); u.dismissed = true; save(); renderReview(); } }, "Add it, I'll pick the date"),
           el("button", { class: "link", onclick: () => { u.dismissed = true; save(); renderReview(); } }, "Not a deadline"))));
     }
+    // weights that add up to more than the whole grade: something was counted twice
+    const sum = c.items.filter((i) => !i.removed && i.weight != null).reduce((a, i) => a + i.weight, 0);
+    if (sum > 105) sec.append(el("div", { class: "missing" }, el("p", {}, el("b", { text: `The weights add up to ${Math.round(sum)}%.` }), " Some are probably counted twice, or one total was given to each item. Fix the % below; the plan uses hours, so this only changes which deadlines count as big.")));
     const list = el("ul", { class: "items" });
     for (const it of c.items.filter((i) => !i.removed)) list.append(itemRow(c, it));
     const unused = (c.unused || []).filter((u) => !u.added);
