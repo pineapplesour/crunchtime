@@ -16,3 +16,4 @@ Run: put the text of each syllabus at `<dir>/NN-slug.txt` (PDF text via pdfplumb
   (`results-test1-blind.txt`). The parser had been tuned to the dev syllabi and did not generalise.
 - After that run the test split was opened for tuning, so it is no longer a held-out set. A second, fresh set of 12 syllabi
   (`real2/`, answer keys frozen before any run) is the held-out set used for the accuracy reported in the main README.
+- 2026-12-20, parser v3, **held-out set (real2, 12 new syllabi, keys frozen in commit 4ef59f1 before this run): 52/88 = 59% of dated deadlines found**, right kind 63%, right weight 14/27, precision 68% (`results-holdout-v3.txt`). Rules tuned on one set of syllabi do not carry over well to new ones; this is the number to trust.

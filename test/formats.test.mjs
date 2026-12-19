@@ -66,3 +66,27 @@ test("Korean syllabus", () => {
   assert.equal(by("lab")[0].due, "2027-04-16");
   assert.ok(!/\)$|^\W/.test(r.course), r.course);
 });
+
+test("dotted dates, every other week, notes about exams, dashes in titles", () => {
+  const r = parseSyllabus("ENGL 1100 Fall 2026\nEssay #1 draft due 9.21.26; final version due 9.28.26 (15%)\nHomework is due every other Thursday starting September 17.\nNote: Lecture 14 on 10/15 covers chapters 10-12 which will be on exam 2\nExam 2: November 5\nThursday 9/17 \u2014 Homework 1 due", { termStart: "2026-08-24" });
+  const essays = r.items.filter((i) => i.kind === "paper").map((i) => i.due);
+  assert.deepEqual(essays, ["2026-09-21", "2026-09-28"]);
+  const hw = r.items.filter((i) => i.kind === "pset").map((i) => i.due);
+  assert.equal(hw[0], "2026-09-17"); assert.equal(hw[1], "2026-10-01", "every other Thursday");
+  assert.deepEqual(r.items.filter((i) => i.kind === "midterm").map((i) => i.due), ["2026-11-05"]);
+  assert.ok(r.items.every((i) => !/^[\u2014\-]/.test(i.title)));
+  assert.ok(r.unused.some((u) => /Lecture 14/.test(u.line)), "the note is listed as an unused dated line");
+});
+
+test("grading lines with no dated item are reported one by one", () => {
+  const r = parseSyllabus("Midterm I 20%\nMidterm II 20%\nFinal 40%\nHomework 20%\nMidterm I: October 1\nThe second midterm is on the Tuesday after Thanksgiving.\nFinal exam: December 15\nHomework 1 due Sept 10", { termStart: "2026-08-24" });
+  assert.deepEqual(r.unmatched.map((u) => u.text), ["Midterm II 20%"]);
+  const hw = r.items.find((i) => i.kind === "pset");
+  assert.ok(hw.flags.includes("weight-shared"), "one homework took the whole 20%: flagged");
+});
+
+test("term start from 'begins <date>' and week-based items", () => {
+  const r = parseSyllabus("Semester 1, 2027 begins 22 February 2027\nTask | Weight | Due\nEssay | 30% | Week 6 Friday");
+  assert.equal(r.termStart, "2027-02-22");
+  assert.equal(r.items[0].due, "2027-04-02");
+});

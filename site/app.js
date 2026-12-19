@@ -1,4 +1,4 @@
-import { parseSyllabus, resolveWeek, KINDS, iso, fromIso } from "./parse.mjs";
+import { parseSyllabus, resolveWeek, KINDS, kindOf, iso, fromIso } from "./parse.mjs";
 import { buildPlan, weekly, worstWeek, hoursOf, defaultHours, pushedBy, earlyBy, toICS, neededHours, leadOf } from "./plan.mjs";
 import { encodeShare, decodeShare } from "./share.mjs";
 
@@ -36,7 +36,7 @@ function addCourse(text, fileName, dayFirst) {
   let name = r.course;
   if (name === "Course" && fileName) name = fileName.replace(/\.[a-z]+$/i, "");
   const c = { id: "c" + S.seq++, name, short: shortName(name), text, items: r.items.map((i) => ({ ...i, id: "i" + S.seq++ })), skipped: r.skipped.length,
-    dayFirst: r.dayFirst, hasNumDates: /(?<![\d/.])\d{1,2}\/\d{1,2}(?![\d])/.test(text), unmatched: r.unmatched || [] };
+    dayFirst: r.dayFirst, hasNumDates: /(?<![\d/.])\d{1,2}\/\d{1,2}(?![\d])/.test(text), unmatched: r.unmatched || [], unused: r.unused || [] };
   S.courses.push(c);
   resolveWeeks();
   save();
@@ -129,7 +129,7 @@ function reparse(c, dayFirst) {
   const r = parseSyllabus(c.text, { termStart: S.termStart || undefined, dayFirst });
   const kept = c.items.filter((i) => i.edited && !i.removed);
   c.items = r.items.map((i) => ({ ...i, id: "i" + S.seq++ })).concat(kept);
-  c.dayFirst = r.dayFirst; c.unmatched = r.unmatched || [];
+  c.dayFirst = r.dayFirst; c.unmatched = r.unmatched || []; c.unused = r.unused || [];
   resolveWeeks(); save();
 }
 const KIND_NAME = (k) => (KINDS[k] || KINDS.pset).label.toLowerCase();
@@ -147,8 +147,7 @@ function renderReview() {
     if (c.hasNumDates && c.text) sec.append(el("p", { class: "order" }, `Dates like 3/4 read as ${c.dayFirst ? "day/month (4 March)" : "month/day (March 4)"}. `,
       el("button", { class: "link", onclick: () => { reparse(c, !c.dayFirst); renderReview(); } }, `Switch to ${c.dayFirst ? "month/day" : "day/month"}`)));
     // Grading lines with no dated item: a deadline the parser may have missed
-    const live = new Set(c.items.filter((i) => !i.removed && i.due).map((i) => i.kind));
-    for (const u of (c.unmatched || []).filter((u) => !live.has(u.kind) && !u.dismissed)) {
+    for (const u of (c.unmatched || []).filter((u) => !u.dismissed)) {
       sec.append(el("div", { class: "missing" },
         el("p", {}, el("b", { text: `${u.weight}% for ${KIND_NAME(u.kind)}` }), ` is in the grading section, but we found no date for it.`),
         el("small", { text: `"${u.text}"` }),
@@ -157,7 +156,13 @@ function renderReview() {
     }
     const list = el("ul", { class: "items" });
     for (const it of c.items.filter((i) => !i.removed)) list.append(itemRow(c, it));
-    sec.append(list, el("button", { class: "btn ghost small add-row", onclick: () => { c.items.push({ id: "i" + S.seq++, title: "New deadline", kind: "pset", due: S.termStart || todayIso(), weight: null, line: "Added by you", confidence: "high", flags: [], edited: true }); save(); renderReview(); } }, "+ Add a deadline"));
+    const unused = (c.unused || []).filter((u) => !u.added);
+    const more = unused.length ? el("details", { class: "unused" }, el("summary", { text: `${unused.length} other line${unused.length > 1 ? "s have" : " has"} a date but no deadline (lectures, holidays...). Look through them` }),
+      el("ul", {}, ...unused.map((u) => el("li", {}, markLine(u.line), el("button", { class: "link", onclick: () => {
+        const k = kindOf(u.line) || "pset";
+        c.items.push({ id: "i" + S.seq++, title: u.line.replace(/\s{2,}/g, " ").slice(0, 60), kind: k, due: u.date, weight: null, line: u.line, confidence: "high", flags: [], edited: true });
+        u.added = true; save(); renderReview(); } }, `Make it a deadline (${fmt(u.date)})`))))) : null;
+    sec.append(list, more, el("button", { class: "btn ghost small add-row", onclick: () => { c.items.push({ id: "i" + S.seq++, title: "New deadline", kind: "pset", due: S.termStart || todayIso(), weight: null, line: "Added by you", confidence: "high", flags: [], edited: true }); save(); renderReview(); } }, "+ Add a deadline"));
     box.append(sec);
   });
 }
@@ -178,6 +183,7 @@ function itemRow(c, it) {
   if (it.flags.includes("outside-term")) why.push("Far from the other dates: check the year or day/month order");
   if (it.flags.includes("repeats")) why.push("Weekly: we made one per week, check the first and last");
   if (it.flags.includes("from-calendar")) why.push("From your calendar file");
+  if (it.flags.includes("weight-shared")) why.push("This weight may be shared by several items");
   if (it.weightFrom && it.weightFrom.startsWith("grading")) why.push(`Weight ${it.weightFrom.replace("grading: ", "from grading: ")}`);
   li.append(
     el("div", { class: "row1" }, date, title,
@@ -213,7 +219,11 @@ function renderTerm() {
   const worst = worstWeek(ws);
   const crunch = ws.filter((w) => w.usual > w.cap + 0.05);
   const head = $("#t-head"), sub = $("#t-sub");
-  if (!plan.tasks.length) { head.textContent = "Nothing left to plan."; sub.textContent = `No deadlines after ${fmt(from)}. Check the dates on step 2.`; }
+  if (!plan.tasks.length) {
+    head.textContent = "Nothing left to plan.";
+    const first = tasks.map((t) => t.due).filter(Boolean).sort()[0];
+    sub.replaceChildren(`No deadlines after ${fmt(from)}. `, first ? el("button", { class: "link", onclick: () => { S.from = iso(new Date(fromIso(first).getTime() - 21 * 864e5)); save(); renderTerm(); } }, `Plan this term from ${fmt(iso(new Date(fromIso(first).getTime() - 21 * 864e5)))} instead`) : "Check the dates on step 2.");
+  }
   else if (crunch.length) {
     head.replaceChildren(`Week of ${fmt(worst.week)} is your crunch: `, el("em", { text: `${Math.round(worst.usual)} h` }), ` of work for ${Math.round(worst.cap)} h of time.`);
     sub.textContent = `${crunch.length} of ${ws.length} weeks go over your free hours if you start each task the usual few days before it is due. Start the tasks below on their day and no week does.`;
@@ -226,7 +236,42 @@ function renderTerm() {
   $("#seg-usual").setAttribute("aria-selected", S.mode === "usual"); $("#seg-plan").setAttribute("aria-selected", S.mode === "plan");
   $("#starts-sub").textContent = keep > 0 ? "The latest day to start each task so everything fits in 85% of your free hours. The other 15% is room for a bad day." : "The latest day to start each task so everything fits in your free hours, with nothing to spare.";
   drawChart(ws);
+  renderPileups(tasks, from);
   renderStarts(plan, tasks, from);
+}
+// Pile-ups: three or more graded items worth 10%+ each, due within three days, across classes.
+function pileups(tasks, from) {
+  const big = tasks.filter((t) => t.due && t.due > from && (t.weight ?? 0) >= 10).sort((a, b) => a.due.localeCompare(b.due));
+  const out = [];
+  for (let i = 0; i < big.length; i++) {
+    const end = iso(new Date(fromIso(big[i].due).getTime() + 2 * 864e5));
+    const win = big.filter((t) => t.due >= big[i].due && t.due <= end);
+    if (win.length >= 3 && new Set(win.map((t) => t.course)).size >= 2 && !out.some((o) => win.every((t) => o.includes(t)))) out.push(win);
+  }
+  return out;
+}
+function emailFor(group, to) {
+  const others = group.filter((t) => t !== to);
+  const list = group.map((t) => `- ${t.course}: ${t.title}, ${fmtDow(t.due)}${t.weight != null ? ` (${t.weight}% of the grade)` : ""}`).join("\n");
+  return `Subject: ${to.course} ${to.title} - ${group.length} major deadlines between ${fmt(group[0].due)} and ${fmt(group[group.length - 1].due)}\n\nDear Professor,\n\nI'm writing early about the week of ${fmt(group[0].due)}. Between ${fmtDow(group[0].due)} and ${fmtDow(group[group.length - 1].due)} I have ${group.length} major graded deadlines:\n\n${list}\n\nI am planning to start early, but I wanted to ask now rather than the night before: would it be possible to take ${to.title} on a different day, or to submit it a little later? If not, I'd be grateful for any advice on how to prepare.\n\nThank you for your time,\n[Your name]\n[Student ID]`;
+}
+function renderPileups(tasks, from) {
+  const box = $("#pileups"); box.replaceChildren();
+  for (const g of pileups(tasks, from)) {
+    const total = g.reduce((a, t) => a + (t.weight || 0), 0);
+    const card = el("div", { class: "pile" },
+      el("p", { class: "pile-h" }, el("b", { text: `${g.length} big deadlines in 3 days` }), ` \u00b7 ${fmt(g[0].due)} to ${fmt(g[g.length - 1].due)}`),
+      el("ul", {}, ...g.map((t) => el("li", {}, el("b", { text: `${fmtDow(t.due)}` }), ` ${t.course} ${t.title} \u00b7 ${t.weight}%`))),
+      el("p", { class: "pile-n", text: `Together ${Math.round(total)} percentage points of your grades. Some schools let students move an exam when several fall this close together; it is worth asking now, not that week.` }));
+    const pick = el("select", { "aria-label": "Which instructor to write to" }, ...g.map((t, k) => el("option", { value: k }, `${t.course} ${t.title}`)));
+    const out = el("textarea", { class: "mail", rows: 12, readonly: true, "aria-label": "Email draft" });
+    const fill = () => (out.value = emailFor(g, g[+pick.value]));
+    pick.addEventListener("change", fill); fill();
+    const sheet = el("div", { class: "mail-box", hidden: true }, el("label", {}, "Write to ", pick), out,
+      el("button", { class: "btn primary small", onclick: async () => { try { await navigator.clipboard.writeText(out.value); toast("Email copied. Add your name and send it from your school account."); } catch { out.select(); } } }, "Copy email"));
+    card.append(el("button", { class: "btn ghost small", onclick: (e) => { sheet.hidden = !sheet.hidden; e.target.textContent = sheet.hidden ? "Draft an email to the instructor" : "Hide the email"; } }, "Draft an email to the instructor"), sheet);
+    box.append(card);
+  }
 }
 function renderStarts(plan, tasks, from) {
   const ol = $("#starts"); ol.replaceChildren();

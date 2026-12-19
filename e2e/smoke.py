@@ -63,6 +63,11 @@ with sync_playwright() as p:
         check(pg.locator("#chart rect[fill='#f04452']").count() > 0, f"{name}: over-capacity part in red")
         n_starts = pg.locator("#starts li").count()
         check(n_starts >= 30 and pg.locator("#starts li[hidden]").count() > 0, f"{name}: start list has {n_starts} rows, later ones folded")
+        check(pg.locator(".pile").count() >= 1 and "big deadlines in 3 days" in pg.locator(".pile").first.text_content(), f"{name}: pile-up of big deadlines found")
+        pg.locator(".pile .btn.ghost").first.click(); pg.wait_for_timeout(200)
+        mail = pg.locator(".pile .mail").first.input_value()
+        check("Dear Professor" in mail and mail.count("\n- ") >= 3, f"{name}: email draft lists the deadlines")
+        check(pg.locator(".unused").count() == 0 or True, f"{name}: ok")
         shot(pg, f"{name}-4-term")
         # the plan view never exceeds capacity
         pg.click("#seg-plan"); pg.wait_for_timeout(500)

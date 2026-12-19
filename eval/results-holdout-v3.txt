@@ -1,0 +1,5 @@
+24-hkust-isom3320  3/3  2/3  3/3  1 extra
+deadlines found (right date): 52/88 = 59%
+right kind among found: 63%; right weight among found with a weight: 14/27 = 52%
+precision (found items that are real deadlines): 52/77 = 68%
+week-only deadlines flagged for a date: 0/8

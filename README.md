@@ -17,6 +17,7 @@ Built solo for [Cosmo Hacks 2026](https://cosmohacks.devpost.com/) (College+ div
 | 1. Add syllabi | Drop PDFs, paste text, or drop a Canvas/Blackboard/Moodle calendar export (.ics). PDFs are read in the browser with pdf.js; table rows are rebuilt from text positions so a "Week / Date / Topic / Due" table stays one line per row. |
 | 2. Check | Every deadline is listed with the source line it came from, dates and percentages highlighted. Anything uncertain (a date range, a "Week 12" date, a date taken from the line above, a weekly task, a date far from the rest of the term) is marked "Check". If the grading section lists something (say "Labs 10%") that has no date anywhere, it says so instead of silently dropping it. Dates like 3/4 can be switched between month/day and day/month. Edit date, type, weight, or hours; delete or add rows. |
 | 3. Plan | A weekly chart of all your work. Red is the part of a week that goes over your free hours. Drag the dashed line to set your hours. Switch to "Your Crunchtime plan" to see the same work with no week over the line. |
+| Pile-ups | When 3 or more deadlines worth 10%+ each fall within 3 days across your classes, it shows them together and drafts a polite email to one instructor, weeks ahead, asking whether the exam or deadline can move. |
 | When to start | One row per task with its start day. Tasks that must start earlier than usual say why ("Midterm 2 (CHEM 2410, 9 h) and Exam 2 (PSYC 1100, 10 h) use those days"). Tasks that cannot fit at your hours say how many hours are missing and how many hours a day would fit everything. |
 | Export | "Add to my calendar" downloads an .ics file with a start event and a due event for each task. "Copy share link" puts the deadlines (not the syllabus text) into the link itself, so a study group can open the same plan. |
 
@@ -47,15 +48,15 @@ I measured it on real syllabi, not just my own samples. Answer keys for 12 publi
 
 - First blind run on 8 of them that I had not looked at: **22 of 38 deadlines found (58%)**. My v2 parser was overfitted to the 4 I had used while building it.
 - I then used all 12 to fix the general problems it showed (week windows, table cells on separate lines, assigned-vs-due columns, "No homework this week" rows). On these 12 (now seen during development, so this is not a fair test): 66 of 69 dated deadlines found (96%), 94% with the right type, 72% with the right weight; 87% of what it finds are real deadlines.
-- A fresh set of 12 more syllabi, keys frozen first, is the honest test. Result: see [eval/README.md](eval/README.md).
+- **Held-out test:** 12 more syllabi from 12 other universities, keys frozen in commit `4ef59f1` before any run, scored once: **52 of 88 dated deadlines found (59%)**, 63% of those with the right type, 68% of what it finds are real deadlines. Rules tuned on one set of syllabi do not carry over well to new ones, and this is the number to trust.
 
-So: expect to fix a few rows on the Check step. That is why every row shows the line it came from.
+So expect to fix rows on the Check step. The app is built around that: every row shows the line it came from, uncertain rows are marked, a grading line with no dated item ("Midterm II 20%") is flagged, and every other line that has a date but became no deadline is listed with a one-tap "Make it a deadline".
 
 ## Run it
 
 ```bash
 python3 tools/serve.py 8080      # then open http://localhost:8080  (applies the same headers as production)
-npm test                         # 25 unit tests (Node 20+), no dependencies
+npm test                         # 28 unit tests (Node 20+), no dependencies
 node eval/run.mjs <dir> all      # accuracy on real syllabi (see eval/README.md for getting the texts)
 python e2e/smoke.py http://localhost:8080 shots/   # browser test on desktop and phone sizes (needs Playwright)
 ```

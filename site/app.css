@@ -154,3 +154,18 @@ main { max-width: 880px; margin: 0 auto; padding: 24px 20px 120px; }
 .missing small { display: block; color: var(--g600); margin-bottom: 10px; overflow-wrap: anywhere; }
 .missing div { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .facts input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--b500); }
+.unused { margin: 10px 0 0; }
+.unused summary { cursor: pointer; color: var(--g600); font-size: 15px; padding: 6px 0; }
+.unused ul { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; }
+.unused li { background: var(--g50); border-radius: 12px; padding: 4px 4px 6px; }
+.unused .src { margin: 4px 4px 2px; }
+#pileups { display: grid; gap: 12px; margin-top: 32px; }
+.pile { background: var(--red50); border-radius: 20px; padding: 18px 20px; }
+.pile-h { margin: 0 0 8px; font-size: 18px; }
+.pile-h b { color: var(--red); }
+.pile ul { margin: 0 0 8px; padding-left: 0; list-style: none; display: grid; gap: 2px; }
+.pile-n { color: var(--g700); font-size: 15px; margin: 0 0 12px; }
+.mail-box { margin-top: 12px; display: grid; gap: 10px; }
+.mail-box label { display: flex; align-items: center; gap: 8px; color: var(--g700); font-weight: 600; flex-wrap: wrap; }
+.mail-box select { border: 0; border-radius: 10px; padding: 8px 10px; background: #fff; max-width: 100%; }
+.mail { width: 100%; border: 0; border-radius: 14px; padding: 14px; background: #fff; font-size: 14px; line-height: 1.5; resize: vertical; }

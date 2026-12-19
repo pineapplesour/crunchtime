@@ -1,0 +1,58 @@
+[
+ {
+  "id": "title",
+  "say": "Hi, I'm Hyeongbin, a biomedical engineering student at Yonsei University, competing solo in the College slash University division. This is Crunchtime."
+ },
+ {
+  "id": "why",
+  "say": "Every class gives you a syllabus, and each one looks fine on its own. Nobody adds them up. So three exams and a paper land in the same week, and you find out the Sunday before."
+ },
+ {
+  "id": "pdf",
+  "say": "Crunchtime reads your syllabi right in the browser. I drop in a PDF. It rebuilds the schedule table and finds nine graded deadlines, with their weights. Nothing is uploaded."
+ },
+ {
+  "id": "samples",
+  "say": "Here are four more classes, written in four different styles: a table, a date list, an assignment calendar, and prose."
+ },
+ {
+  "id": "check",
+  "say": "Every deadline shows the line it came from. This one said week twelve, Wednesday, so it is marked for me to check. The grading section lists labs at ten percent, but no lab has a date, so it tells me. And every other line with a date is listed, one tap to turn it into a deadline. Misses are shown, not hidden."
+ },
+ {
+  "id": "term",
+  "say": "Now the whole term on one chart. If I start each task the usual few days before it's due, four weeks go over my free hours. The worst is the last week of April: thirty-five hours of work for twenty-five hours of time."
+ },
+ {
+  "id": "drag",
+  "say": "I can drag this line to the hours I really have. Less time, more red."
+ },
+ {
+  "id": "plan",
+  "say": "Switch to my Crunchtime plan, and the same work fits under the line, with fifteen percent kept free for a bad day."
+ },
+ {
+  "id": "pileup",
+  "say": "It also spots pile-ups: four big deadlines in three days, across three classes. It drafts a polite email to one instructor, weeks ahead, asking whether something can move. Asking in February beats asking the night before."
+ },
+ {
+  "id": "starts",
+  "say": "For every task I get a start day: the latest day I can start and still finish everything. My history paper has to start weeks earlier than usual, and it tells me why: final exams and my programming project use those days."
+ },
+ {
+  "id": "export",
+  "say": "One click puts every start day and deadline in my calendar. A share link sends the same plan to a study group, and nothing goes to a server."
+ },
+ {
+  "id": "how",
+  "say": "How it's built: plain JavaScript and pdf dot js. A rule-based parser handles US, UK and Korean dates, week numbers, tables and prose. The planner walks backwards from the last deadline and gives each day's hours to the task due soonest."
+ },
+ {
+  "id": "accuracy",
+  "say": "I tested it on real syllabi, with answer keys written before each run. The first blind score was fifty-eight percent: I had overfitted to my own samples. After fixing that, a fresh set of twelve syllabi from twelve other universities still scored fifty-nine percent. So I changed the goal from never miss, to never miss silently. I used Claude as a coding assistant, and the narration is synthetic."
+ },
+ {
+  "id": "close",
+  "say": "Crunchtime. See your crunch weeks before they happen."
+ }
+]
