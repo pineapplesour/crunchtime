@@ -25,7 +25,7 @@ Try it without your own files: press **Try 4 sample syllabi** (made-up Chemistry
 
 ## How it works
 
-**Reading deadlines** (`site/parse.mjs`, no AI model, about 450 lines of rules)
+**Reading deadlines** (`site/parse.mjs`, no AI model, about 530 lines of rules)
 - Dates: `Oct 14`, `October 14th, 2026`, `14 Oct`, `10/14`, `14/10/2026`, `2026-10-14`, `2027년 4월 22일`, `the 5th of February`, `9.21.26`, windows like `Oct 14-16` or `Sept 22 to 28`, and `Week 7 (Thursday)` / `7주차` relative to the first week of term. Day/month order is detected (13/02 can only be day-first). A date without a year gets the year of the term ("Fall 2025" or "2026/27, semester 2" in the header, or the year written most often). Each syllabus keeps its own week 1, so courses from different terms can be mixed. Deadlines before the plan start, and deadline sentences whose date can't be read, are listed by name instead of dropped.
 - Text is split into table cells and sentences, so a prose syllabus ("The midterm will be held on Thursday, March 4th.") and a table row ("Assignment 1 | Sept 24 | Oct 9") both work. In a row with an assigned and a due date, the due date wins.
 - "Homework is due every Friday" becomes one item per week (marked to check).
@@ -48,7 +48,7 @@ I measured it on real syllabi, not just my own samples. Answer keys for 12 publi
 
 - First blind run on 8 of them that I had not looked at: **22 of 38 deadlines found (58%)**. My v2 parser was overfitted to the 4 I had used while building it.
 - I then used all 12 to fix the general problems it showed (week windows, table cells on separate lines, assigned-vs-due columns, "No homework this week" rows). On these 12 (now seen during development, so this is not a fair test): 66 of 69 dated deadlines found (96%), 94% with the right type, 72% with the right weight; 87% of what it finds are real deadlines.
-- **Held-out test:** 12 more syllabi from 12 other universities, keys frozen in commit `4ef59f1` before any run, scored once: **52 of 88 dated deadlines found (59%)**, 63% of those with the right type, 68% of what it finds are real deadlines. Rules tuned on one set of syllabi do not carry over well to new ones, and this is the number to trust. After later rounds of fixes (made from inputs reviewers typed by hand, never from this set's per-file results), the same set gives **57 of 88 found automatically (65%)** and **71 of 88 (81%) either found or listed under "other lines with a date"**, one click from being added. Right weight among found: 23 of 32 (72%, was 52%). The cost: precision fell to 63%, mostly extra weekly rows, which are marked "Weekly: check the first and last". (`eval/results-holdout-r06.txt`)
+- **Held-out test:** 12 more syllabi from 12 other universities, keys frozen in commit `4ef59f1` before any run, scored once: **52 of 88 dated deadlines found (59%)**, 63% of those with the right type, 68% of what it finds are real deadlines. Rules tuned on one set of syllabi do not carry over well to new ones, and this is the number to trust. After later rounds of fixes (made from inputs reviewers typed by hand, never from this set's per-file results), the same set gives **57 of 88 found automatically (65%)** and **71 of 88 (81%) either found or listed under "other lines with a date"**, one click from being added. Right weight among found: 23 of 32 (72%, was 52%). The cost: precision fell to 63%, mostly extra weekly rows, which are marked "Weekly: check the first and last". (`eval/results-holdout-r06.txt`) Because this set has now been scored more than once, treat 65% and 81% as a little optimistic; 59% is the only single-shot number.
 
 So expect to fix rows on the Check step. The app is built around that: every row shows the line it came from, uncertain rows are marked, a grading line with no dated item ("Midterm II 20%") is flagged, and every other line that has a date but became no deadline is listed with a one-tap "Make it a deadline".
 
@@ -56,7 +56,7 @@ So expect to fix rows on the Check step. The app is built around that: every row
 
 ```bash
 python3 tools/serve.py 8080      # then open http://localhost:8080  (applies the same headers as production)
-npm test                         # 43 unit tests (Node 20+), no dependencies
+npm test                         # 46 unit tests (Node 20+), no dependencies
 node eval/run.mjs <dir> all      # accuracy on real syllabi (see eval/README.md for getting the texts)
 python e2e/smoke.py http://localhost:8080 shots/   # browser test on desktop and phone sizes (needs Playwright)
 ```

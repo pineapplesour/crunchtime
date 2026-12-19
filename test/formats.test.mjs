@@ -177,3 +177,20 @@ test("'10 total, 2% each, due the Monday after each lab' and week 1 from 'Mon 1/
   assert.ok(labs.every((l) => l.weight === 2 && fromIso(l.due).getUTCDay() === 1));
   assert.ok(r.items.filter((i) => i.kind === "pset").every((h) => h.due));
 });
+
+// r06 reviewer inputs
+test("markdown table rows with pipes on both ends stay separate rows", () => {
+  const r = parseSyllabus("MATH 2410 Fall 2026\n| Item | Date | Weight |\n| Exam 1 | Thu 10/1 | 20% |\n| Exam 2 | Thu 11/5 | 20% |\n| Final | Tue 12/15 8:00 | 35% |");
+  assert.deepEqual(r.items.map((i) => [i.due, i.weight]), [["2026-10-01", 20], ["2026-11-05", 20], ["2026-12-15", 35]]);
+});
+test("'March the 10th'; an unreadable or relative date is listed, never borrowed from the line above", () => {
+  const r = parseSyllabus("BIOL 200 Spring 2027\nMon Feb 1   Intro\nMidterm exam - Wednesday March the 10th, in class\nThe second essay is due three weeks after the first.\nQuiz 2 on the Friday before break");
+  assert.deepEqual(r.items.map((i) => i.due), ["2027-03-10"]);
+  assert.ok(r.unused.some((u) => /three weeks after/.test(u.line) && u.date === null));
+  assert.ok(r.unused.some((u) => /Quiz 2/.test(u.line) && u.date === null));
+});
+test("'each Tuesday' is a schedule, not 'each' weight: 25% is shared", () => {
+  const r = parseSyllabus("HIST 300 Fall 2026\nHomework (25%) is due on Canvas each Tuesday by 11:59 pm starting Sept 8.\nFinal exam Dec 10");
+  const hw = r.items.filter((i) => i.kind === "pset");
+  assert.ok(Math.abs(hw.reduce((a, i) => a + i.weight, 0) - 25) < 1);
+});

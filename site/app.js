@@ -230,7 +230,7 @@ function renderTerm() {
   lastPlan = { plan, tasks };
   const ws = weekly(plan, S.cap, tasks);
   const worst = worstWeek(ws);
-  const crunch = ws.filter((w) => w.usual > w.cap + 0.05);
+  const crunch = ws.filter((w) => w.usual >= w.cap + 0.5); // "25 h of work for 25 h" is not a crunch
   const head = $("#t-head"), sub = $("#t-sub");
   if (!plan.tasks.length) {
     head.textContent = "Nothing left to plan.";
