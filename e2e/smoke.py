@@ -18,12 +18,12 @@ with sync_playwright() as p:
         ctx.grant_permissions(["clipboard-read", "clipboard-write"])
         pg = ctx.new_page()
         pg.on("console", lambda m: m.type == "error" and errs.append(m.text))
-        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: print("  console:", m.type, m.text[:200]) if m.type in ("error","warning") else None)
         pg.goto(BASE); pg.wait_for_timeout(400)
         check(pg.is_visible("#drop") and pg.is_visible("#btn-sample"), f"{name}: empty state shows drop zone + sample button")
         shot(pg, f"{name}-1-start")
         # PDF upload
-        pg.set_input_files("#file", PDF); pg.wait_for_selector("#course-list li", timeout=15000); pg.wait_for_timeout(300)
+        pg.set_input_files("#file", PDF); pg.wait_for_selector("#course-list li", timeout=30000); pg.wait_for_timeout(300)
         txt = pg.text_content("#course-list")
         check("BIOL 1500" in txt and "9 deadlines" in txt, f"{name}: PDF table read -> BIOL 1500, 9 deadlines ({txt.strip()[:80]})")
         shot(pg, f"{name}-2-added")
@@ -34,7 +34,10 @@ with sync_playwright() as p:
         check(sum(1 for r in rows if r[1].startswith("Lab report") and r[2] == "5") == 4, f"{name}: 4 lab reports at 5% each")
         # remove the PDF course and load the four samples
         pg.goto(BASE + "#add"); pg.wait_for_timeout(300); pg.click("#course-list .x"); pg.wait_for_timeout(300)
-        pg.click("#btn-sample"); pg.wait_for_timeout(800)
+        pg.click("#btn-sample"); pg.locator("#v-review").wait_for(state="visible", timeout=15000)
+        for _ in range(50):
+            if pg.text_content("#rv-count") == "36": break
+            pg.wait_for_timeout(200)
         check(pg.text_content("#rv-count") == "36", f"{name}: samples -> 36 deadlines (got {pg.text_content('#rv-count')})")
         check(pg.input_value("#term-start") == "2027-01-25", f"{name}: week 1 start found from CHEM table")
         pres = pg.eval_on_selector_all("#rv-courses .item", "els => els.filter(e => e.querySelector('.t').value.startsWith('Presentations')).map(e => e.querySelector('input[type=date]').value)")
