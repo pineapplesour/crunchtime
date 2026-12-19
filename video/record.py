@@ -117,7 +117,7 @@ ACC = CARD % """<div style="font-size:40px;font-weight:800;letter-spacing:-.02em
 <div style="display:flex;gap:18px">
 <div style="flex:1;background:#fff1f1;border-radius:18px;padding:22px"><div style="font-size:20px;color:#4e5968">First blind run</div><div style="font-size:64px;font-weight:800;color:#f04452">58%</div><div style="font-size:19px;color:#4e5968">overfitted to my own samples</div></div>
 <div style="flex:1;background:#f2f4f6;border-radius:18px;padding:22px"><div style="font-size:20px;color:#4e5968">Fresh held-out set, 12 more universities</div><div style="font-size:64px;font-weight:800;color:#191f28">59%</div><div style="font-size:19px;color:#4e5968">52 of 88 found. So: never miss silently.</div></div>
-<div style="flex:1;background:#e8f3ff;border-radius:18px;padding:22px"><div style="font-size:20px;color:#4e5968">Same set, now</div><div style="font-size:64px;font-weight:800;color:#3182f6">75%</div><div style="font-size:19px;color:#4e5968">found, or one click away in the list of dated lines</div></div></div>
+<div style="flex:1;background:#e8f3ff;border-radius:18px;padding:22px"><div style="font-size:20px;color:#4e5968">Same set, now</div><div style="font-size:64px;font-weight:800;color:#3182f6">81%</div><div style="font-size:19px;color:#4e5968">found, or one click away in the list of dated lines</div></div></div>
 <div style="font-size:20px;color:#4e5968;margin-top:26px">AI use: Claude as a coding assistant. Narration is synthetic. Built during Cosmo Hacks.</div>"""
 CLOSE = CARD % """<div style="font-size:26px;font-weight:700;color:#3182f6;margin-bottom:24px">Crunchtime</div>
 <div style="font-size:56px;font-weight:800;line-height:1.2;letter-spacing:-.03em">See your crunch weeks<br>before they happen.</div>

@@ -37,15 +37,25 @@ const KIND_RULES = [
   ["pset", /\b(problem\s*sets?|p-?sets?|ps\s?\d+|homeworks?|hw\s?#?\d*|assignments?|exercises?|worksheets?|discussion posts?|discussions?\s*(?:board|forum|#?\d+)|coding challenges?|course\s?work|assessment\s+\d+|assessment task|deliverables?|milestones?|checkpoints?)\b|과제|숙제/i],
 ];
 // Lines that carry a date but are not graded work.
-const SKIP = /\b(will be (on|covered)|covers? chapters?|material for|topics? for|review for|prepare for|no (homework|quiz|lab|assignment|class|lecture|exam)s?\b|(exam|examination|review|study) (week|period)|requisites?|prepare for|no class(es)?|holiday|break|recess|thanksgiving|withdraw(al)?|add\/drop|drop deadline|last day to|office hours?|classes (begin|start|end)|first day of class|reading day|study day|university closed|campus closed|graded and returned|returned|solutions? (posted|released)|released?|posted|available|will be (posted|released)|opens?|out\b|feedback (will be )?(given|provided)|results? (released|available))|휴강|공휴일|보강/i;
+const SKIP = /\b(will be (on|covered)|(exam|midterm|final) review|review sessions?|covers? chapters?|material for|topics? for|review for|prepare for|no (homework|quiz|lab|assignment|class|lecture|exam)s?\b|(exam|examination|review|study) (week|period)|requisites?|prepare for|no class(es)?|holiday|break|recess|thanksgiving|withdraw(al)?|add\/drop|drop deadline|last day to|office hours?|classes (begin|start|end)|first day of class|reading day|study day|university closed|campus closed|graded and returned|returned|solutions? (posted|released)|released?|posted|available|will be (posted|released)|opens?|out\b|feedback (will be )?(given|provided)|results? (released|available))|휴강|공휴일|보강/i;
 const NOT_GRADED = /\b(participation|attendance|engagement|extra credit|bonus|ungraded|not graded|no credit|practice|optional|self-check|for practice)\b|출석|참여도?/i;
 const DUE = /\b(due|submit(?:ted|ting)?|submission|deadline|hand(?:ed)? in|turn(?:ed)? in|closes?)\b|마감|제출/i;
 
 // "thirty percent", "40 per cent", "Problem sets .......... 25" -> "30%", "40%", "Problem sets 25%"
 const UNITS = { five: 5, ten: 10, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
 const SMALL = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+const ORD = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth", "twentieth"];
+const ordNum = (w) => { w = w.toLowerCase().replace(/\s+/g, "-"); const i = ORD.indexOf(w); if (i >= 0) return i + 1; if (w === "thirtieth") return 30; if (w === "thirty-first") return 31;
+  const m = /^twenty-(.+)$/.exec(w); const j = m ? ORD.indexOf(m[1]) : -1; return j >= 0 && j < 9 ? 21 + j : null; };
+const ORD_RE = "((?:twenty[\\s-])?(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|thirtieth|thirty[\\s-]first)";
+const FRAC = { fifth: 20, quarter: 25, third: 33.3, tenth: 10, half: 50 };
 export function normalizeWeights(text) {
   return text
+    // "the nineteenth of February" -> "19 of February", "February the nineteenth" -> "February 19"
+    .replace(new RegExp(`\\b${ORD_RE}\\s+of\\s+(?=${MON}\\b)`, "gi"), (m, w) => (ordNum(w) ? `${ordNum(w)} of ` : m))
+    .replace(new RegExp(`\\b${MON}\\s+(?:the\\s+)?${ORD_RE}\\b`, "gi"), (m, mon, w) => (ordNum(w) ? `${mon} ${ordNum(w)}` : m))
+    // "one-fifth of your grade" -> "20%"
+    .replace(/\b(?:(?:one|a)[\s-])?(fifth|quarter|third|tenth|half)\s+of\s+(?:the|your)\s+(?:final\s+|course\s+|overall\s+|total\s+)?(?:grade|mark)\b/gi, (m, f) => `${FRAC[f.toLowerCase()]}%`)
     .replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|ten|fifteen|five)(?:[\s-](one|two|three|four|five|six|seven|eight|nine))?\s*(?:per\s?cent|percent)\b/gi,
       (_, a, b) => `${UNITS[a.toLowerCase()] + (b ? SMALL[b.toLowerCase()] : 0)}%`)
     .replace(/(\d{1,3}(?:\.\d+)?)\s*(?:per\s?cent|percent|pct)\b/gi, "$1%")
@@ -99,7 +109,7 @@ export function findDates(s, ctx = {}) {
     push(valid(+m[3] < 100 ? 2000 + +m[3] : +m[3], a - 1, b), m);
   }
   // "Oct 14", "October 14th, 2026", "Oct. 14-16", "Oct 30 - Nov 2"
-  const md = new RegExp(`\\b${MON}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?![\\d:])(?:\\s*(?:[-\u2013/]|\\bto\\b|\\bthrough\\b|\\bthru\\b)\\s*(?:${MON}\\.?\\s+)?(\\d{1,2})(?:st|nd|rd|th)?(?![\\d:]))?(?:,?\\s+(20\\d\\d))?\\b`, "gi");
+  const md = new RegExp(`\\b${MON}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?!\\d|:\\d)(?:\\s*(?:[-\u2013/]|\\bto\\b|\\bthrough\\b|\\bthru\\b)\\s*(?:${MON}\\.?\\s+)?(\\d{1,2})(?:st|nd|rd|th)?(?!\\d|:\\d))?(?:,?\\s+(20\\d\\d))?\\b`, "gi");
   while ((m = md.exec(s))) {
     const y = m[5] ? +m[5] : 0, a = withYear(MONTHS[m[1].toLowerCase().replace(".", "")], +m[2], y, ctx);
     let end = null;
@@ -179,7 +189,7 @@ function shortTitle(seg, kind) {
 function cleanTitle(seg, dates, kind) {
   let t = seg;
   for (const d of [...dates].sort((a, b) => b.index - a.index)) t = t.slice(0, d.index) + " " + t.slice(d.index + d.length);
-  t = t.replace(/\(?\d{1,3}(?:\.\d+)?\s?%\)?/g, " ")
+  t = t.replace(/\((?:worth|counts?|weighted|weight)[^)]*\)/gi, " ").replace(/\.{3,}/g, " ").replace(/\(?\d{1,3}(?:\.\d+)?\s?%\)?/g, " ")
     .replace(/\d{1,2}(:\d\d)?\s*(-\s*\d{1,2}(:\d\d)?\s*)?(am|pm|a\.m\.|p\.m\.)(?![a-z])|\d{1,2}:\d\d(\s*-\s*\d{1,2}:\d\d)?/gi, " ")
     .replace(/\b(the (friday|monday|tuesday|wednesday|thursday|saturday|sunday) of)\b/gi, " ").replace(/\b(due|on|by|at|before|in class|in lecture|in seminar|online|submit(ted)?|deadline|out|assigned|released|posted|is|are|will be)\b/gi, " ")
     .replace(/마감|제출|까지/g, " ")
@@ -233,8 +243,8 @@ export function guessRef(text) {
 // Day/month order: "13/02" can only be day-first, "02/13" only month-first. Majority wins; default month-first.
 export function guessDayFirst(text) {
   let df = 0, mf = 0;
-  for (const m of text.matchAll(/(?<![\d/.])(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?(?![\d/])/g)) {
-    const a = +m[1], b = +m[2];
+  for (const m of text.matchAll(/(?<![\d/.])(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?(?![\d/])|(?<![\d.\-])(\d{1,2})\.(\d{1,2})\.(?:\d{2}|20\d\d)(?![\d.]?\d)/g)) {
+    const a = +(m[1] || m[3]), b = +(m[2] || m[4]);
     if (a > 12 && b <= 12) df++; else if (b > 12 && a <= 12) mf++;
   }
   if (/\b\d{1,2}\/\d{1,2}\/\d{4}\b/.test(text) && df === mf && /\b(australia|united kingdom|\buk\b|nsw|victoria|queensland|new zealand)\b/i.test(text)) return true;
@@ -258,6 +268,9 @@ export function guessTermStart(text, ctx = {}) {
   }
   const m = /\b(classes|term|semester|session|instruction|teaching|lectures?)\b[^\n]{0,30}?\b(begin|start|commence)s?\b[^\n]*|개강[^\n]*/i.exec(text);
   if (m) { const d = findDates(m[0], ctx).find((x) => x.date); if (d) return iso(mondayOf(fromIso(d.date))); }
+  // a class schedule whose first row is "Mon 1/25 intro": that is week 1
+  const first = lines.map((l) => new RegExp(`^\\s*${WD}\\.?,?\\s+`, "i").exec(l) && findDates(l, ctx)[0]).find((d) => d && d.date && d.index < 12);
+  if (first) return iso(mondayOf(fromIso(first.date)));
   return null;
 }
 
@@ -329,6 +342,7 @@ export function parseSyllabus(text, opts = {}) {
       // "Essay #1 draft due 9.21; final version due 9.28": the second part is the same work
       let inherit = null;
       if (!kind && si > 0 && cellKinds[si - 1] && DUE.test(seg) && findDates(seg, ctx).length) { kind = cellKinds[si - 1]; inherit = segs[si - 1]; }
+      if (kind === "final" && si > 0 && cellKinds[si - 1] && cellKinds[si - 1] !== "final" && /\bdrafts?\b/i.test(segs[si - 1]) && /^\s*(?:and\s+)?(?:the\s+)?final\b(?!\s+(exam|examination|test|assessment))/i.test(seg)) { kind = cellKinds[si - 1]; inherit = segs[si - 1]; }
       // "A2 Functions: due 2/8" under an "Assignment calendar" heading
       if (!kind && section && DUE.test(seg) && findDates(seg, ctx).length) kind = section;
       if (!kind) return;
@@ -339,6 +353,8 @@ export function parseSyllabus(text, opts = {}) {
       const ev = new RegExp(`\\b(every|each)\\s+(?:other\\s+|second\\s+)?(?:${WD_PLURAL.slice(0, -1)}|${WD}s?)|week)\\b|\\bbi-?weekly\\b`, "i").exec(seg);
       // "Problem sets are posted Mondays and are due the following Monday"
       const ev2 = !ev && new RegExp(`\\b${WD_PLURAL}\\b[^.]*\\bdue\\s+(?:on\\s+)?(?:the\\s+)?(?:following|next)\\s+${WD}\\b|\\bweekly\\b[^.]*\\bdue\\s+(?:on\\s+)?${WD_PLURAL}\\b`, "i").exec(seg);
+      const ev3 = !ev && !ev2 && new RegExp(`\\b(?:the\\s+)?${WD}\\s+(?:after|following)\\s+each\\b`, "i").exec(seg);
+      if (ev3) { repeats.push({ seg, kind, ev: Object.assign([ev3[0], null, ev3[1], null], { index: ev3.index }), ds, weight, raw, lineNo }); return; }
       if (ev2) { const w = ev2[2] || ev2[3]; repeats.push({ seg, kind, ev: Object.assign([ev2[0], null, w, null], { index: ev2.index }), ds, weight, raw, lineNo, after: !!ev2[2] }); return; }
       if (ev) { repeats.push({ seg, kind, ev, ds, weight, raw, lineNo }); return; }
       let from = "line";
@@ -417,6 +433,9 @@ export function parseSyllabus(text, opts = {}) {
     if (num(other.title) && !num(keep.title)) keep.title = other.title;
     uniq[j] = keep;
   }
+  // A final dated before a midterm is a misread date (day/month order, wrong year) or a typo: ask to check.
+  const lastMid = uniq.filter((i) => i.kind === "midterm" && i.due).map((i) => i.due).sort().pop();
+  for (const f of uniq) if (f.kind === "final" && f.due && lastMid && f.due < lastMid) { f.flags.push("before-midterm"); f.confidence = "low"; }
   // Same grading line found twice (summary table + policy text) counts once.
   const catKey = (c) => `${c.kind}|${c.weight}|${(c.text.replace(/\d+(\.\d+)?\s?%/g, "").match(/\b(\d{1,2}|i{1,3}|iv)\b/gi) || []).join(",").toLowerCase()}`;
   const cats = categories.filter((c, i) => categories.findIndex((d) => catKey(d) === catKey(c)) === i);
@@ -449,10 +468,11 @@ function expandRepeats(repeats, items, ctx) {
     const end = others.length && others[others.length - 1] > iso(addDays(d, 35)) ? fromIso(others[others.length - 1]) : addDays(fromIso(start), 7 * 14);
     const finalDue = items.find((i) => i.kind === "final" && i.due)?.due;
     const stop = finalDue ? addDays(fromIso(finalDue), -7) : end;
-    const name = shortTitle(r.seg, r.kind);
+    const name = shortTitle(r.seg, r.kind).replace(/([a-z])s$/i, "$1");
     const dates = [];
     const step = /\b(other|second)\b|bi-?weekly/i.test(r.ev[0]) ? 14 : 7;
-    for (; d <= stop && dates.length < 16; d = addDays(d, step)) dates.push(iso(d));
+    const n = /\b(\d{1,2})\s+(?:in\s+)?total\b/i.exec(r.seg)?.[1] || countIn(r.seg); // "(10 total, 2% each)"
+    for (; d <= stop && dates.length < Math.min(16, n || 16); d = addDays(d, step)) dates.push(iso(d));
     // "Weekly problem sets ... (25%)" is the weight of all of them together unless it says "each"
     const total = r.weight != null && !/\beach\b|apiece|\bper (week|set|quiz|lab|assignment)\b/i.test(r.seg) ? r.weight : null;
     dates.forEach((due, k) => items.push({ title: `${name} ${k + 1}`, kind: r.kind, due, week: null, weekday: null,

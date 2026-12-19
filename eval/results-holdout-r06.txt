@@ -1,0 +1,8 @@
+# held-out set 2 (real2), parser r06; keys frozen in 4ef59f1; totals only, never tuned on
+
+split=holdout
+deadlines found (right date): 57/88 = 65%
+found, or listed under "other lines with a date" (one click to add): 71/88 = 81%
+right kind among found: 67%; right weight among found with a weight: 23/32 = 72%
+precision (found items that are real deadlines): 57/90 = 63%
+week-only deadlines flagged for a date: 0/8

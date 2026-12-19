@@ -39,7 +39,7 @@ function addCourse(text, fileName, dayFirst) {
   let name = r.course;
   if (name === "Course" && fileName) name = fileName.replace(/\.[a-z]+$/i, "");
   const c = { id: "c" + S.seq++, name, short: shortName(name), text, items: r.items.map((i) => ({ ...i, id: "i" + S.seq++ })), skipped: r.skipped.length,
-    dayFirst: r.dayFirst, hasNumDates: /(?<![\d/.])\d{1,2}\/\d{1,2}(?![\d])/.test(text), unmatched: r.unmatched || [], unused: r.unused || [],
+    dayFirst: r.dayFirst, hasNumDates: /(?<![\d/.])\d{1,2}\/\d{1,2}(?![\d])|(?<![\d.])\d{1,2}\.\d{1,2}\.\d{2,4}\b/.test(text), unmatched: r.unmatched || [], unused: r.unused || [],
     termStart: own ? r.termStart : null, weekBased: r.items.some((i) => i.week) };
   S.courses.push(c);
   resolveWeeks();
@@ -192,6 +192,7 @@ function itemRow(c, it) {
   if (it.flags.includes("date-above")) why.push("Date taken from the line above");
   if (it.flags.includes("week-based")) why.push(`From "week ${it.week}"`);
   if (it.flags.includes("outside-term")) why.push("Far from the other dates: check the year or day/month order");
+  if (it.flags.includes("before-midterm")) why.push("Final is before the midterm: check the date and day/month order");
   if (it.flags.includes("repeats")) why.push("Weekly: we made one per week, check the first and last");
   if (it.flags.includes("from-calendar")) why.push("From your calendar file");
   if (it.flags.includes("weight-shared")) why.push("This weight may be shared by several items");

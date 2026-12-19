@@ -1,7 +1,7 @@
 // Formats a reviewer tried that v1 got wrong (prose, UK dates, one-line grading, weekly work, Korean).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseSyllabus } from "../site/parse.mjs";
+import { parseSyllabus, fromIso } from "../site/parse.mjs";
 const P = (t, o = {}) => parseSyllabus(t, { ref: "2027-01-20", ...o });
 const one = (r, re) => r.items.filter((i) => re.test(i.title));
 
@@ -149,4 +149,31 @@ test("table numbers stay out of titles; course codes like PHYS 1A", () => {
   const r = parseSyllabus("PHYS 1A  Winter 2027   Prof. X\nTerm begins January 4, 2027\nEssay | 25% | due end of week 6");
   assert.equal(r.course, "PHYS 1A");
   assert.deepEqual(r.items.map((i) => [i.title, i.weight, i.due]), [["Essay", 25, "2027-02-12"]]);
+});
+
+// r05 reviewer inputs
+test("dotted day-first dates are detected as day/month; a final before the midterm is flagged", () => {
+  const r = parseSyllabus("CS 200 Fall 2026\nHW1 - 01.10.2026\nHW2 - 15.10.2026\nMidterm - 03.11.2026\nFinal exam - 10.12.2026");
+  assert.equal(r.dayFirst, true);
+  assert.deepEqual(r.items.map((i) => i.due), ["2026-10-01", "2026-10-15", "2026-11-03", "2026-12-10"]);
+  const w = parseSyllabus("Midterm Nov 3\nFinal exam Oct 12", { ref: "2026-08-20" });
+  assert.ok(w.items.find((i) => i.kind === "final").flags.includes("before-midterm"));
+});
+test("'Dec 9: Final exam 30%' is a deadline, not a missing grading line", () => {
+  const r = parseSyllabus("HIST 101 Fall 2026\nGrading: Midterm 20%, Final exam 30%\nOct 14: Midterm 20%\nDec 9: Cumulative final 30%\nDec 1: Exam review");
+  assert.deepEqual(r.items.map((i) => [i.due, i.kind, i.weight]), [["2026-10-14", "midterm", 20], ["2026-12-09", "final", 30]]);
+  assert.deepEqual(r.unmatched, []);
+});
+test("spelled-out ordinals, 'one-fifth of your grade', draft then final", () => {
+  const r = parseSyllabus("PSYC 2000 Spring 2027\nThe first midterm is in class on Friday the nineteenth of February.\nExam #2 ............ March 24 (worth one-fifth of your grade)\nTerm paper (25%): first draft 3/10, final 4/21");
+  assert.deepEqual(r.items.map((i) => [i.due, i.kind, i.title]), [["2027-02-19", "midterm", "Midterm"], ["2027-03-10", "paper", "Term paper: first draft"], ["2027-03-24", "midterm", "Exam #2"], ["2027-04-21", "paper", "Term paper final"]]);
+  assert.equal(r.items[2].weight, 20);
+});
+test("'10 total, 2% each, due the Monday after each lab' and week 1 from 'Mon 1/25'", () => {
+  const r = parseSyllabus("BIOL 1000 Spring 2027\nMon 1/25 intro\nLab reports (10 total, 2% each) due the Monday after each lab.\nHomework is due each Thursday.\nFinal exam May 7");
+  assert.equal(r.termStart, "2027-01-25");
+  const labs = r.items.filter((i) => i.kind === "lab");
+  assert.equal(labs.length, 10);
+  assert.ok(labs.every((l) => l.weight === 2 && fromIso(l.due).getUTCDay() === 1));
+  assert.ok(r.items.filter((i) => i.kind === "pset").every((h) => h.due));
 });
