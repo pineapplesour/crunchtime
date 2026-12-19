@@ -37,7 +37,7 @@ srt, PUMP = [], [None]
 t0 = None
 
 
-def now(): return time.time() - t0
+def now(): return time.monotonic() - t0  # monotonic: the WSL wall clock gets stepped
 def nap(sec=0.05):
     PUMP[0].wait_for_timeout(int(sec * 1000)) if PUMP[0] else time.sleep(sec)
 
@@ -63,14 +63,16 @@ def scene(pg, sid, actions):
         while st["i"] < len(marks) and now() >= marks[st["i"]][0]:
             cap(pg, marks[st["i"]][1]); st["i"] += 1
     tick(); actions(tick)
+    ta = now()
     while now() < start + s["dur"] + 0.6: tick(); nap()
+    print("scene", sid, "actions", round(ta - start, 1), "total", round(now() - start, 1), flush=True)
     for k, (t, p) in enumerate(marks):
         srt.append((t, marks[k + 1][0] if k + 1 < len(marks) else start + s["dur"] + 0.3, p))
 
 
 def wait(sec, tick):
-    t = time.time()
-    while time.time() - t < sec: tick(); nap(0.05)
+    t = time.monotonic()
+    while time.monotonic() - t < sec: tick(); nap(0.05)
 
 
 def move(pg, sel, tick, dx=None, dy=None):
@@ -135,28 +137,28 @@ with sync_playwright() as p:
     frames = []; cdp = ctx.new_cdp_session(pg)
     def on_frame(ev):
         fn = os.path.join(fdir, f"{len(frames):05d}.jpg")
-        open(fn, "wb").write(base64.b64decode(ev["data"])); frames.append((ev["metadata"]["timestamp"], fn))
+        open(fn, "wb").write(base64.b64decode(ev["data"])); frames.append((time.monotonic(), fn))
         try: cdp.send("Page.screencastFrameAck", {"sessionId": ev["sessionId"]})
         except Exception: pass
     cdp.on("Page.screencastFrame", on_frame)
     pg.set_content(TITLE)
     cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 92, "maxWidth": W, "maxHeight": H, "everyNthFrame": 1})
-    t0 = time.time()
+    t0 = time.monotonic()
     scene(pg, "title", lambda tick: None)
     scene(pg, "why", lambda tick: pg.set_content(WHY))
 
     def pdf(tick):
-        pg.goto(BASE + "#add"); pg.wait_for_load_state("networkidle"); wait(0.8, tick)
+        pg.goto(BASE + "?v=1#add"); pg.wait_for_load_state("networkidle"); wait(0.8, tick)
         move(pg, "#drop", tick); pg.set_input_files("#file", PDF)
         pg.wait_for_selector("#course-list li", timeout=20000); wait(0.5, tick); move(pg, "#course-list li", tick)
     scene(pg, "pdf", pdf)
 
     def samples(tick):
         pg.evaluate("() => { const s = JSON.parse(localStorage.getItem('crunchtime.v1')); s.courses = []; localStorage.setItem('crunchtime.v1', JSON.stringify(s)); }")
-        pg.goto(BASE + "#add"); pg.reload(); pg.wait_for_load_state("networkidle"); wait(0.4, tick)
+        pg.goto(BASE + "?v=2#add"); pg.wait_for_load_state("networkidle"); wait(0.4, tick)
         click(pg, "#btn-sample", tick, pause=1.0)
         # put the BIOL PDF back as a fifth course
-        pg.goto(BASE + "#add"); wait(0.3, tick); pg.set_input_files("#file", PDF); pg.wait_for_function("document.querySelectorAll('#course-list li').length === 5", timeout=20000)
+        pg.evaluate("location.hash = 'add'"); wait(0.5, tick); pg.locator("#drop").wait_for(state="visible"); pg.set_input_files("#file", PDF); pg.wait_for_function("document.querySelectorAll('#course-list li').length === 5", timeout=20000)
         move(pg, "#course-list li:nth-child(5)", tick); wait(0.6, tick); click(pg, "#btn-review", tick, pause=0.6)
     scene(pg, "samples", samples)
 
@@ -215,7 +217,7 @@ with sync_playwright() as p:
     scene(pg, "accuracy", lambda tick: pg.set_content(ACC))
     scene(pg, "close", lambda tick: pg.set_content(CLOSE))
     wait(1.0, lambda: None)
-    t_end = time.time()
+    t_end = time.monotonic()
     cdp.send("Page.stopScreencast"); ctx.close(); b.close()
 
 keep = sorted(frames)
