@@ -1,5 +1,5 @@
 // Offline cache: after the first visit the app works with no network. It never sends your data anywhere.
-const C = "crunchtime-v1";
+const C = "crunchtime-v2";
 const FILES = ["./", "index.html", "app.css", "app.js", "parse.mjs", "plan.mjs", "share.mjs", "pdftext.mjs", "icon.svg", "manifest.webmanifest",
   "vendor/pdfjs/pdf.min.mjs", "vendor/pdfjs/pdf.worker.min.mjs", "icsimport.mjs", "samples/chem.txt", "samples/psyc.txt", "samples/cs.txt", "samples/hist.txt"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(C).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
