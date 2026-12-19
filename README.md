@@ -86,6 +86,6 @@ No build step. `site/` is the whole app.
 
 - [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0), vendored in `site/vendor/pdfjs/`.
 - The sample syllabi and the test PDF are made up.
-- I used Claude (Anthropic) as a coding assistant while building this: drafting parts of the parser rules, the tests and this README, and reviewing the interface. I chose the idea and the planning method, checked the outputs against the samples and tests, and can explain every part of the code.
+- I used Claude (Anthropic) as a coding assistant throughout: for much of the parser rules, the tests, the interface and this README. The demo video narration is synthetic text-to-speech.
 
 Hyeongbin Park, Biomedical Engineering, Yonsei University. MIT License.
