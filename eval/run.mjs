@@ -22,7 +22,9 @@ for (const f of keys) {
   let found = 0, kindOk = 0, wGold = 0, wOk = 0;
   const miss = [];
   for (const g of gold) {
-    const j = pred.findIndex((p, k) => !used.has(k) && p.due === g.due && (p.kind === g.kind || !pred.some((q, k2) => !used.has(k2) && q.due === g.due && q.kind === g.kind)));
+    // a window ("Sept 22 to 28") counts if the key's date is its first or last day; the app shows the window and asks to check it
+    const on = (p) => p.due === g.due || p.rangeEnd === g.due;
+    const j = pred.findIndex((p, k) => !used.has(k) && on(p) && (p.kind === g.kind || !pred.some((q, k2) => !used.has(k2) && on(q) && q.kind === g.kind)));
     if (j < 0) { miss.push(`${g.due} ${g.kind} ${g.title}`); continue; }
     used.add(j); found++;
     if (pred[j].kind === g.kind) kindOk++;

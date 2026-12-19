@@ -26,6 +26,7 @@ const NOT_FINAL = "(?!\\s*(project|paper|report|presentation|draft|essay|portfol
 // Korean words have no \b word boundary in JS regex, so they are listed without it.
 const KIND_RULES = [
   ["final", new RegExp(`\\bfinals?\\b${NOT_FINAL}|\\bcumulative exam\\b|기말\\s*(고사|시험|평가)?`, "i")],
+  ["pset", /\b(homeworks?|problem\s*sets?|p-?sets?|hw\s?#?\d+)\b|과제|숙제/i],
   ["presentation", /\b(presentations?|pitch|poster session|poster|oral report)\b|발표/i],
   ["project", /\b(projects?|capstone|prototype|portfolio|hackathon|play\s?tests?)\b|프로젝트/i],
   ["midterm", /\b(mid-?terms?|exams?|examination|tests?|prelim(inary exam)?)\b|중간\s*(고사|시험|평가)?|시험/i],
@@ -33,12 +34,12 @@ const KIND_RULES = [
   ["lab", /\blab(oratory)?\s+(reports?|write-?ups?|notebooks?)\b|실험\s*(보고서|레포트|리포트)/i],
   ["paper", /\b(papers?|essays?|reports?|write-?ups?|reflections?|thesis|literature review|lit review|annotated bibliography|memos?|proposals?|drafts?|reading responses?|response papers?)\b|보고서|레포트|리포트|에세이|소논문|논문/i],
   ["lab", /\b(labs?|laboratory|practicum)\b|실험|실습/i],
-  ["pset", /\b(problem\s*sets?|p-?sets?|ps\s?\d+|homeworks?|hw\s?#?\d*|assignments?|exercises?|worksheets?|module|discussion posts?|coding challenges?|course\s?work|assessment\s+\d+|assessment task|deliverables?|milestones?|checkpoints?)\b|과제|숙제/i],
+  ["pset", /\b(problem\s*sets?|p-?sets?|ps\s?\d+|homeworks?|hw\s?#?\d*|assignments?|exercises?|worksheets?|discussion posts?|discussions?\s*(?:board|forum|#?\d+)|coding challenges?|course\s?work|assessment\s+\d+|assessment task|deliverables?|milestones?|checkpoints?)\b|과제|숙제/i],
 ];
 // Lines that carry a date but are not graded work.
-const SKIP = /\b(no class(es)?|holiday|break|recess|thanksgiving|withdraw(al)?|add\/drop|drop deadline|last day to|office hours?|classes (begin|start|end)|first day of class|reading day|study day|university closed|campus closed|graded and returned|returned|solutions? (posted|released)|released?|posted|available|will be (posted|released)|opens?|out\b|feedback (will be )?(given|provided)|results? (released|available))|휴강|공휴일|보강/i;
+const SKIP = /\b(no (homework|quiz|lab|assignment|class|lecture|exam)s?\b|(exam|examination|review|study) (week|period)|requisites?|prepare for|no class(es)?|holiday|break|recess|thanksgiving|withdraw(al)?|add\/drop|drop deadline|last day to|office hours?|classes (begin|start|end)|first day of class|reading day|study day|university closed|campus closed|graded and returned|returned|solutions? (posted|released)|released?|posted|available|will be (posted|released)|opens?|out\b|feedback (will be )?(given|provided)|results? (released|available))|휴강|공휴일|보강/i;
 const NOT_GRADED = /\b(participation|attendance|engagement|extra credit|bonus|ungraded|not graded|no credit|practice|optional|self-check|for practice)\b|출석|참여도?/i;
-const DUE = /\b(due|submit|submission|deadline|hand in|turn in)\b|마감|제출/i;
+const DUE = /\b(due|submit|submission|deadline|hand in|turn in|closes?)\b|마감|제출/i;
 
 const pad = (n) => String(n).padStart(2, "0");
 export const iso = (d) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
@@ -76,8 +77,13 @@ export function findDates(s, ctx = {}) {
   const isoRe = /\b(20\d\d)[-./](\d{1,2})[-./](\d{1,2})\b/g;
   while ((m = isoRe.exec(s))) push(valid(+m[1], +m[2] - 1, +m[3]), m);
   // "Oct 14", "October 14th, 2026", "Oct. 14-16", "Oct 30 - Nov 2"
-  const md = new RegExp(`\\b${MON}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?![\\d:])(?:\\s*[-\u2013/]\\s*(?:${MON}\\.?\\s+)?(\\d{1,2})(?:st|nd|rd|th)?)?(?:,?\\s+(20\\d\\d))?\\b`, "gi");
-  while ((m = md.exec(s))) push(withYear(MONTHS[m[1].toLowerCase().replace(".", "")], +m[2], m[5] ? +m[5] : 0, ctx), m, m[4] ? { range: true } : {});
+  const md = new RegExp(`\\b${MON}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?![\\d:])(?:\\s*(?:[-\u2013/]|\\bto\\b|\\bthrough\\b|\\bthru\\b)\\s*(?:${MON}\\.?\\s+)?(\\d{1,2})(?:st|nd|rd|th)?(?![\\d:]))?(?:,?\\s+(20\\d\\d))?\\b`, "gi");
+  while ((m = md.exec(s))) {
+    const y = m[5] ? +m[5] : 0, a = withYear(MONTHS[m[1].toLowerCase().replace(".", "")], +m[2], y, ctx);
+    let end = null;
+    if (m[4] && a) { const em = m[3] ? MONTHS[m[3].toLowerCase().replace(".", "")] : a.getUTCMonth(); end = valid(a.getUTCFullYear() + (em < a.getUTCMonth() ? 1 : 0), em, +m[4]); }
+    push(a, m, m[4] ? { range: true, end: end ? iso(end) : null } : {});
+  }
   // "14 Oct", "14th October 2026"
   const dm = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+${MON}\\.?(?:,?\\s+(20\\d\\d))?\\b`, "gi");
   while ((m = dm.exec(s))) push(withYear(MONTHS[m[2].toLowerCase()], +m[1], m[3] ? +m[3] : 0, ctx), m);
@@ -256,7 +262,13 @@ export function parseSyllabus(text, opts = {}) {
   if (ctx.dayFirst == null) ctx.dayFirst = guessDayFirst(text);
   if (!ctx.termStart && !ctx.ref) ctx.ref = guessRef(text) || undefined;
   if (!ctx.termStart) ctx.termStart = guessTermStart(text, ctx);
-  const rawLines = text.split(/\r?\n/);
+  // Tables copied from web pages sometimes put each cell on its own line ("| Essay 1", "| 21/11/2025", "| 50%"):
+  // join each run of such lines back into one row.
+  const rawLines = [];
+  for (const l of text.split(/\r?\n/)) {
+    if (/^\s*\|/.test(l) && rawLines.length && /^\s*\|/.test(rawLines[rawLines.length - 1]) && !/^\s*\|\s*$/.test(l)) rawLines[rawLines.length - 1] += " " + l.trim();
+    else rawLines.push(l);
+  }
   const items = [], categories = [], skipped = [], repeats = [];
   let ctxDate = null, ctxLine = -1, section = null;
   rawLines.forEach((raw, lineNo) => {
@@ -265,10 +277,15 @@ export function parseSyllabus(text, opts = {}) {
     const lineDates = findDates(line, ctx);
     const segs = segmentsOf(line, ctx);
     // A row's own date applies to every cell in it ("Oct 14 | Quiz 3 | HW4 due")
-    const rowDate = lineDates.length ? lineDates[0] : null;
+    // assigned/due columns: the last date in the row is the due date
+    const rowDate = lineDates.length ? lineDates[lineDates.length - 1] : null;
     const rowWeight = countWeights(line) === 1 ? findWeight(line) : null;
     let found = 0;
-    segs.forEach((seg) => {
+    // "Coursework | Essay 1 Final Essay | 21/11/2025": a one- or two-word type cell gives way to a cell that names the work
+    const cellKinds = segs.map((x) => kindOf(x));
+    const typeCell = (x, k) => k && /^(course\s?work|assessments?|assignments?|written( work)?|components?|category|type|task)$/i.test(x.trim()) && cellKinds.filter(Boolean).length > 1;
+    segs.forEach((seg, si) => {
+      if (typeCell(seg, cellKinds[si]) || /^(finals?|exams?|examination|review|study|reading)\s+(week|period|days?)$/i.test(seg.trim())) return;
       if (NOT_GRADED.test(seg) && !kindOf(seg.replace(new RegExp(NOT_GRADED.source, "gi"), ""))) return;
       if (/\b(ungraded|not graded|no credit|optional|practice)\b/i.test(seg)) return;
       let kind = kindOf(seg);
@@ -286,7 +303,7 @@ export function parseSyllabus(text, opts = {}) {
       if (!ds.length && ctxDate && seg.length < 70 && (lineNo - ctxLine === 1 || (lineNo - ctxLine <= 6 && weight == null))) { ds = [ctxDate]; from = "above"; }
       if (!ds.length) {
         // No date: this is a grading-scheme line like "Problem sets (6) ..... 30%"
-        if (weight != null) categories.push({ kind, weight, count: countIn(seg), text: seg, lineNo });
+        if (weight != null && !/\b(penalty|late|deduct|to pass|must pass|at least|minimum|curve|out of 100|scale)\b/i.test(seg.replace(/\(must pass[^)]*\)/i, ""))) categories.push({ kind, weight, count: countIn(seg), text: seg, lineNo });
         return;
       }
       if (weight != null && from === "above") categories.push({ kind, weight, count: countIn(seg), text: seg, lineNo });
@@ -297,6 +314,8 @@ export function parseSyllabus(text, opts = {}) {
       if (ds.length > 1 && dueAt >= 0) d = ds.find((x) => x.index > dueAt) || ds.filter((x) => x.index < dueAt).pop() || d;
       const flags = [];
       let due = d.date;
+      // a window ("Sept 22 to 28", "May 10-14"): exams are planned for its first day, submissions for its last
+      if (d.range && d.end && !["final", "midterm"].includes(kind)) due = d.end;
       if (!due && d.week) { due = resolveWeek(d.week, d.weekday, ctx.termStart); flags.push(due ? "week-based" : "needs-term-start"); }
       if (d.range) flags.push("date-range");
       if (from !== "line") flags.push("date-" + from);
@@ -304,15 +323,17 @@ export function parseSyllabus(text, opts = {}) {
       const isDue = DUE.test(seg);
       let confidence = (from === "line" || from === "row") && !d.range && !d.week ? (isDue || weight != null || kind === "final" || kind === "midterm" || kind === "quiz" ? "high" : "medium") : "low";
       if ((kind === "pset" || kind === "paper") && !isDue && /\b(assigned|released|out|handed out)\b/i.test(seg)) return;
-      items.push({ title: cleanTitle(seg, from === "line" ? ds : [], kind), kind, due, week: d.week || null, weekday: d.weekday ?? null, weight, weightFrom: weight != null ? "line" : null, line: line, lineNo, confidence, flags });
+      items.push({ title: cleanTitle(seg, from === "line" ? ds : [], kind), kind, due, rangeEnd: d.range ? d.end || null : null, week: d.week || null, weekday: d.weekday ?? null, weight, weightFrom: weight != null ? "line" : null, line: line, lineNo, confidence, flags });
       found++;
     });
     if (!lineDates.length && findWeight(line) == null && line.length < 60) { const k = kindOf(line); if (k) section = k; else if (/[:]$|^[A-Z][a-z]+( [a-z]+)*$/.test(line)) section = null; }
     // A line that is (nearly) only a date becomes the date for the lines under it.
-    if (!found && lineDates.length && lineDates[0].date && line.length < 60) {
+    if (!found && lineDates.length && lineDates[0].date && line.length < 60 && lineDates[0].index > 6) {
       const rest = line.replace(/[^a-z]/gi, " ").replace(new RegExp(`\\b(${MON}|${WD})\\b`, "gi"), "").replace(/\b(week|wk|class|lecture|session|at|am|pm)\b/gi, "").trim();
       if (rest.split(/\s+/).filter(Boolean).length <= 2) { ctxDate = lineDates[0]; ctxLine = lineNo; }
     }
+    // A schedule row that starts with its date ("F 2/21   Does God exist?") dates the indented lines under it.
+    if (!found && lineDates.length && lineDates[0].date && lineDates[0].index <= 6) { ctxDate = lineDates[0]; ctxLine = lineNo; }
   });
   expandRepeats(repeats, items, ctx);
 
@@ -320,10 +341,13 @@ export function parseSyllabus(text, opts = {}) {
   const ref = ctx.termStart ? fromIso(ctx.termStart) : (() => { const ds = items.filter((i) => i.due).map((i) => i.due).sort(); return ds.length ? fromIso(ds[Math.floor(ds.length / 2)]) : null; })();
   const lo = ref && addDays(ref, ctx.termStart ? -21 : -120), hi = ref && addDays(ref, ctx.termStart ? 200 : 120);
   for (const it of items) if (ref && it.due && (fromIso(it.due) < lo || fromIso(it.due) > hi)) { it.flags.push("outside-term"); it.confidence = "low"; }
+  // more than a year away from the term: a policy's revision date or a citation, not a deadline
+  if (ref) for (let k = items.length - 1; k >= 0; k--) if (items[k].due && Math.abs(fromIso(items[k].due) - ref) > 400 * 864e5) items.splice(k, 1);
 
   // Dedupe: same kind + same due date -> one item, unless their numbers differ ("Quiz 2" vs "Quiz 3" on one day).
   const rank = { high: 3, medium: 2, low: 1 };
-  const num = (t) => (/\b(\d{1,2})\b/.exec(t) || [])[1];
+  const ROMAN = { i: "1", ii: "2", iii: "3", iv: "4", v: "5" };
+  const num = (t) => { const m = /\b(\d{1,2}|i{1,3}|iv|v)\b(?!\.)/i.exec(t.replace(/^\s*[ivx]+\.\s/i, "")); return m ? ROMAN[m[1].toLowerCase()] || m[1] : undefined; };
   const uniq = [];
   for (const it of items) {
     const j = uniq.findIndex((u) => u.kind === it.kind && u.due && u.due === it.due && (num(u.title) === num(it.title) || !num(u.title) || !num(it.title)));

@@ -10,3 +10,9 @@ Split, fixed before the first run:
 
 Run: put the text of each syllabus at `<dir>/NN-slug.txt` (PDF text via pdfplumber layout mode; HTML with tags removed and table cells joined by " | "), then
 `node eval/run.mjs <dir> [dev|test|all]`.
+
+## History (kept honest)
+- 2026-12-20, parser v2: dev 31/31 found. First blind run on the test split: **22/38 = 58%** found, right kind 50%, right weight 3/22
+  (`results-test1-blind.txt`). The parser had been tuned to the dev syllabi and did not generalise.
+- After that run the test split was opened for tuning, so it is no longer a held-out set. A second, fresh set of 12 syllabi
+  (`real2/`, answer keys frozen before any run) is the held-out set used for the accuracy reported in the main README.
