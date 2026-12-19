@@ -1,0 +1,15 @@
+{"url": "https://isom.hkust.edu.hk/sites/isom/files/course-attachments/Fall%2025-26%20(IS)/ISOM3320%20Syllabus%20Fall%202025-26.pdf",
+ "university": "Hong Kong University of Science and Technology",
+ "course": "ISOM3320 (Internet Applications Development), Fall 2025",
+ "term_start_monday": "2025-09-01",
+ "day_first": false,
+ "deadlines": [
+  {"title": "Individual Assignment", "kind": "pset", "due": "2025-10-10", "week": null, "weight_percent": 10, "evidence": "Individual Assignment 10% 10/10/2025"},
+  {"title": "General programming exam", "kind": "midterm", "due": "2025-10-24", "week": null, "weight_percent": 20, "evidence": "General programming exam 20% 10/24/2025", "note": "Also in schedule: 'Oct 24: General programming exam'."},
+  {"title": "Group Assignment 1 (General programming)", "kind": "project", "due": "2025-11-14", "week": null, "weight_percent": 10, "evidence": "Group Assignment 1 (General programming) 10% 11/14/2025"},
+  {"title": "Group Assignment 2 (GUI design)", "kind": "project", "due": null, "week": null, "weight_percent": 15, "evidence": "Group Assignment 2 (GUI design) 15% TBD"},
+  {"title": "Object-oriented Programming exam", "kind": "final", "due": null, "week": null, "weight_percent": 20, "evidence": "Object-oriented Programming exam 20% TBD", "note": "Held during exam week."},
+  {"title": "GUI design exam", "kind": "final", "due": null, "week": null, "weight_percent": 20, "evidence": "GUI design exam 20% TBD", "note": "Held during exam week."}
+ ],
+ "notes": "Month-first MM/DD/YYYY in a Hong Kong syllabus (11/14/2025 proves month-first). Course participation 5% excluded. Holidays Oct 1 and Oct 29 are not deadlines."
+}

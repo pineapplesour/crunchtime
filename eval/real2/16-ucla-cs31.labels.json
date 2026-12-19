@@ -1,0 +1,22 @@
+{"url": "https://web.cs.ucla.edu/classes/fall25/cs31/syllabus.html",
+ "university": "University of California, Los Angeles",
+ "course": "CS 31 (Introduction to Computer Science I), Fall 2025",
+ "term_start_monday": "2025-09-29",
+ "day_first": false,
+ "deadlines": [
+  {"title": "Project 1", "kind": "project", "due": "2025-10-07", "week": null, "weight_percent": null, "evidence": "Project 1 | Tuesday, October 7"},
+  {"title": "Project 2 warmup", "kind": "project", "due": "2025-10-11", "week": null, "weight_percent": null, "evidence": "Project 2 warmup | Saturday, October 11"},
+  {"title": "Project 2", "kind": "project", "due": "2025-10-16", "week": null, "weight_percent": null, "evidence": "Project 2 | Thursday, October 16"},
+  {"title": "Project 3 warmup", "kind": "project", "due": "2025-10-22", "week": null, "weight_percent": null, "evidence": "Project 3 warmup | Wednesday, October 22"},
+  {"title": "Midterm 1", "kind": "midterm", "due": "2025-10-28", "week": 5, "weight_percent": 9, "evidence": "| Oct. 28 (Tue.) | Midterm 1 (about one hour between 6pm and 7:30pm)"},
+  {"title": "Project 3", "kind": "project", "due": "2025-11-01", "week": null, "weight_percent": null, "evidence": "Project 3 | Wednesday, October 29 Saturday, November 1", "note": "HTML strikes through Oct 29; extended due date is Nov 1."},
+  {"title": "Project 4 part 1", "kind": "project", "due": "2025-11-05", "week": null, "weight_percent": null, "evidence": "Project 4 part 1 | Sunday, November 2 Wednesday, November 5", "note": "Nov 2 struck through; extended to Nov 5."},
+  {"title": "Project 4 part 2", "kind": "project", "due": "2025-11-08", "week": null, "weight_percent": null, "evidence": "Project 4 part 2 | Wednesday, November 5 Saturday, November 8", "note": "Nov 5 struck through; extended to Nov 8."},
+  {"title": "Project 5", "kind": "project", "due": "2025-11-17", "week": null, "weight_percent": null, "evidence": "Project 5 | Monday, November 17"},
+  {"title": "Midterm 2", "kind": "midterm", "due": "2025-11-18", "week": 8, "weight_percent": 16, "evidence": "| Nov. 18 (Tue.) | Midterm 2 (about one hour between 6pm and 7:30pm)"},
+  {"title": "Project 6", "kind": "project", "due": "2025-11-24", "week": null, "weight_percent": null, "evidence": "Project 6 | Monday, November 24"},
+  {"title": "Project 7", "kind": "project", "due": "2025-12-04", "week": null, "weight_percent": null, "evidence": "Project 7 | Thursday, December 4"},
+  {"title": "Final exam", "kind": "final", "due": "2025-12-06", "week": null, "weight_percent": 35, "evidence": "end of 10 | Dec. 6 (Sat.) | Final exam (11:30 am - 2:30 pm)"}
+ ],
+ "notes": "Projects share 33% with no per-project split (warmups included) -> null. zyBook (6%) and responsibility assignments (1%) have no dates. Strikethrough (<s>) old dates are traps: text shows both dates; the second is the real due date. No year in dates; Fall 2025."
+}

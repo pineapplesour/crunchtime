@@ -1,0 +1,15 @@
+{"url": "https://bba.nus.edu.sg/wp-content/uploads/sites/51/2025/07/FIN3711-S1-AY2025-2026-Loh-Yu-Sheng.pdf",
+ "university": "National University of Singapore",
+ "course": "FIN3711 (International Financial Management), Semester 1 AY2025/26",
+ "term_start_monday": "2025-08-11",
+ "day_first": true,
+ "deadlines": [
+  {"title": "Test 1", "kind": "midterm", "due": "2025-09-08", "week": 5, "weight_percent": 20, "evidence": "Test 1 Homework 1", "note": "Week 5 row: 'Week 5 8 Sep 2025'. Class meets Mondays."},
+  {"title": "Homework 1 (Assignment 1)", "kind": "pset", "due": "2025-09-08", "week": 5, "weight_percent": 10, "evidence": "Test 1 Homework 1", "note": "Due column of Week 5 (8 Sep 2025); grading table calls it 'Assignment 1 10%'."},
+  {"title": "Homework 2 (Assignment 2)", "kind": "pset", "due": "2025-10-20", "week": 10, "weight_percent": 10, "evidence": "Week 10 20 Oct 2025 DEEPAVALI Homework 2", "note": "20 Oct 2025 is the Deepavali public holiday (no class); exact submission day may differ."},
+  {"title": "Test 2", "kind": "midterm", "due": "2025-10-27", "week": 11, "weight_percent": 30, "evidence": "Week 11 27 Oct 2025 Test 2", "note": "Cumulative, in-class, last test (no final exam)."},
+  {"title": "Group Project report", "kind": "project", "due": "2025-11-03", "week": 12, "weight_percent": null, "evidence": "Week 12 3 Nov 2025 Project Presentations Group Project", "note": "'The written report is due prior to Week 12'; report+presentation share 20%."},
+  {"title": "Group Project presentation", "kind": "presentation", "due": null, "week": 12, "weight_percent": null, "evidence": "presentations will take place in", "note": "Weeks 12 and 13; group slot unknown. Shares the 20% group project weight."}
+ ],
+ "notes": "Recess week between Week 6 (15 Sep) and Week 7 (29 Sep) breaks week arithmetic. Participation 10% excluded. D Mon YYYY dates."
+}

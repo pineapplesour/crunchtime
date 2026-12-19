@@ -1,0 +1,13 @@
+{"url": "https://jfdavis.pages.iu.edu/teaching/M303syllabus_S26.pdf",
+ "university": "Indiana University Bloomington",
+ "course": "MATH M303 (Linear Algebra), Spring 2026",
+ "term_start_monday": "2026-01-12",
+ "day_first": false,
+ "deadlines": [
+  {"title": "Exam I", "kind": "midterm", "due": "2026-02-05", "week": null, "weight_percent": 16, "evidence": "Exam I: Thursday, February 5, in class"},
+  {"title": "Exam II", "kind": "midterm", "due": "2026-03-05", "week": null, "weight_percent": 16, "evidence": "Exam II: Thursday, March 5, in class"},
+  {"title": "Exam III", "kind": "midterm", "due": "2026-04-09", "week": null, "weight_percent": 16, "evidence": "Exam III: Thursday, April 9, in class"},
+  {"title": "Final Exam", "kind": "final", "due": "2026-05-05", "week": null, "weight_percent": 30, "evidence": "Final Exam: Tuesday, May 5, 8:00-10:00 am. The final is cumulative."}
+ ],
+ "notes": "Weights listed separately ('Exam I: 16%') from dates. Quizzes every class and homework have no dates -> excluded. term_start_monday inferred from IU Spring 2026 calendar (not in document). Year from Spring 2026."
+}

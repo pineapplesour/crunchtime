@@ -1,0 +1,20 @@
+{"url": "https://hes.ok.ubc.ca/wp-content/uploads/sites/119/2025/01/2025_331_Syllabus.pdf",
+ "university": "University of British Columbia Okanagan",
+ "course": "HES 331 (Motivational Interviewing), Winter 2024-25 Term 2",
+ "term_start_monday": "2025-01-06",
+ "day_first": false,
+ "deadlines": [
+  {"title": "Assignment #1 Recording 1", "kind": "project", "due": "2025-01-06", "week": null, "weight_percent": null, "evidence": "Recording: January 6th (in class)", "note": "Part of Assignment #1 (15% over 3 recording sets, 2 parts each)."},
+  {"title": "Assignment #1 Recording 1 transcript & reflection", "kind": "paper", "due": "2025-01-20", "week": null, "weight_percent": null, "evidence": "Transcript & reflection: January 20th"},
+  {"title": "Assignment #1 Recording 2", "kind": "project", "due": "2025-02-10", "week": null, "weight_percent": null, "evidence": "Recording: February 10th (own time)"},
+  {"title": "Assignment #1 Recording 2 transcript & reflection", "kind": "paper", "due": "2025-02-24", "week": null, "weight_percent": null, "evidence": "Transcript & reflection: February 24th"},
+  {"title": "Midterm Exam", "kind": "midterm", "due": "2025-03-03", "week": null, "weight_percent": 25, "evidence": "1, 3 25% March 3rd", "note": "'1, 3' are learning-outcome numbers, not dates."},
+  {"title": "Reading Quiz", "kind": "quiz", "due": "2025-03-24", "week": null, "weight_percent": 5, "evidence": "1 5% March 24th"},
+  {"title": "Assignment #2 Transcript 1 & 2 coding", "kind": "paper", "due": "2025-03-31", "week": null, "weight_percent": 10, "evidence": "Transcript 1 &2: 10%", "note": "Date on following line ('March 31st')."},
+  {"title": "Assignment #1 Recording 3", "kind": "project", "due": "2025-04-07", "week": null, "weight_percent": null, "evidence": "Recording: April 7th (in class/zoom)"},
+  {"title": "Assignment #1 Recording 3 transcript & reflection", "kind": "paper", "due": "2025-04-22", "week": null, "weight_percent": null, "evidence": "Transcript & reflection: April 22nd"},
+  {"title": "Assignment #2 Transcript 3 coding", "kind": "paper", "due": "2025-04-22", "week": null, "weight_percent": 10, "evidence": "Transcript 3: 10%", "note": "Date on following line ('April 22nd')."},
+  {"title": "Assignment #3 Critical reflection", "kind": "paper", "due": "2025-04-22", "week": null, "weight_percent": 25, "evidence": "Assignment #3: Critical reflection 1, 2, 3 25% April 22nd"}
+ ],
+ "notes": "No year anywhere in the document; 2025 from URL path/filename and Monday class days (all Monday dates check out for 2025). Multi-line table cells with learning-outcome numbers next to weights. Lab attendance 10% 'Ongoing' excluded. Students may request individualized deadlines by Jan 20 (not a graded item)."
+}

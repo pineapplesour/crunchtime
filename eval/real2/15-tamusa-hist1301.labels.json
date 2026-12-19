@@ -1,0 +1,15 @@
+{"url": "https://apps.tamusa.edu/course-information/syllabi/Spring2025/HIST-1301-syllabus--Spring-2025.pdf",
+ "university": "Texas A&M University-San Antonio",
+ "course": "HIST 1301-004 (United States History to 1865), Spring 2025",
+ "term_start_monday": "2025-01-20",
+ "day_first": false,
+ "deadlines": [
+  {"title": "Essay #1", "kind": "paper", "due": "2025-02-12", "week": null, "weight_percent": 15, "evidence": "Essay #1 due by class time", "note": "Under the 'February 12:' heading."},
+  {"title": "Test One", "kind": "midterm", "due": "2025-02-24", "week": null, "weight_percent": 15, "evidence": "Test One in class"},
+  {"title": "Test Two", "kind": "midterm", "due": "2025-03-26", "week": null, "weight_percent": 15, "evidence": "Test Two in class"},
+  {"title": "Test Three", "kind": "midterm", "due": "2025-04-21", "week": null, "weight_percent": 15, "evidence": "Test Three in class"},
+  {"title": "Essay #2", "kind": "paper", "due": "2025-04-28", "week": null, "weight_percent": 15, "evidence": "Essay #2 Due", "note": "Under the 'April 28:' heading."},
+  {"title": "Final Exam (test 4)", "kind": "final", "due": null, "week": null, "weight_percent": 15, "evidence": "FINAL EXAM (test 4)- TBA, check final exam schedule online"}
+ ],
+ "notes": "Dates are bare 'Month D:' headings with the item on following lines. Four tests and two essays at 15% each; participation 10% excluded. First class Wed Jan 22. Year from Spring 2025."
+}

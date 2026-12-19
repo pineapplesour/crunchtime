@@ -1,0 +1,17 @@
+{"url": "https://www.cla.purdue.edu/academic/history/documents/syllabus-spring-documents/2025/spring-2025-hist-37005-syllabus-fish.pdf",
+ "university": "Purdue University",
+ "course": "HIST 37005/WGSS 39000 (Queens and Empresses in Early Modern Europe), Spring 2025",
+ "term_start_monday": "2025-01-13",
+ "day_first": false,
+ "deadlines": [
+  {"title": "Short Writing Assignment 1", "kind": "paper", "due": "2025-02-02", "week": null, "weight_percent": 5, "evidence": "Short Writing Assignment 1 5% February 2 @ 11:59 PM"},
+  {"title": "Exam 1", "kind": "midterm", "due": "2025-02-14", "week": null, "weight_percent": 10, "evidence": "Exam 1 10% February 14"},
+  {"title": "Short Writing Assignment 2", "kind": "paper", "due": "2025-03-02", "week": null, "weight_percent": 5, "evidence": "Short Writing Assignment 2 5% March 2 @ 11:59 PM"},
+  {"title": "Exam 2", "kind": "midterm", "due": "2025-03-14", "week": null, "weight_percent": 10, "evidence": "Exam 2 10% March 14"},
+  {"title": "Presentation topic and bibliography", "kind": "project", "due": "2025-03-31", "week": null, "weight_percent": 2.5, "evidence": "Emailing me your chosen topic and possible bibliography (3 scholarly sources) is due", "note": "10% of the 25% presentation assignment. Date on next line: 'on March 31 before class'."},
+  {"title": "Short Writing Assignment 3", "kind": "paper", "due": "2025-04-13", "week": null, "weight_percent": 5, "evidence": "Short Writing Assignment 3 5% April 13 @ 11:59 PM"},
+  {"title": "Queens and Empresses Presentation (completed project)", "kind": "presentation", "due": "2025-04-20", "week": null, "weight_percent": 22.5, "evidence": "project will be worth 90% of the assignment grade. The finished projects will be", "note": "90% of the 25% assignment. Submitted April 20 11:59 PM, presented in class April 21 or 23 (same graded item)."},
+  {"title": "Exam 3", "kind": "final", "due": null, "week": null, "weight_percent": 10, "evidence": "Exam 3 10% TBD", "note": "Schedule: 'Week of May 5 Exam 3 (TBD)'."}
+ ],
+ "notes": "Participation 1-3 (10% each, 'Week 6/11/16') excluded: participation grading points, not deliverables. Feb 18 portrait email excluded (ungraded). Spring break week of Mar 17. Year from Spring 2025."
+}

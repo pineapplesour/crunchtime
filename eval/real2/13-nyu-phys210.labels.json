@@ -1,0 +1,20 @@
+{"url": "https://as.nyu.edu/content/dam/nyu-as/physics/documents/undergrad/fall2025syllabi/ComputationalPhysics2025syllabus.pdf",
+ "university": "New York University",
+ "course": "PHYS-UA-210 (Computational Physics), Fall 2025",
+ "term_start_monday": "2025-09-01",
+ "day_first": false,
+ "deadlines": [
+  {"title": "Problem Set 1", "kind": "pset", "due": "2025-09-08", "week": null, "weight_percent": 5.56, "evidence": "9/2, 9/4 Python Programming 2 9/8"},
+  {"title": "Problem Set 2", "kind": "pset", "due": "2025-09-15", "week": null, "weight_percent": 5.56, "evidence": "Graphing, Number 3, 2.4L 9/15"},
+  {"title": "Problem Set 3", "kind": "pset", "due": "2025-09-22", "week": null, "weight_percent": 5.56, "evidence": "Arrays, Numerics I 3.1L 9/22"},
+  {"title": "Problem Set 4", "kind": "pset", "due": "2025-09-29", "week": null, "weight_percent": 5.56, "evidence": "Integration I 5.1-5.3 Teams Declared", "note": "Due date 9/29 is on the previous text line (\"Numerics II, 3.2L-3.3L, 9/29\"); \"Teams Declared\" (project team declaration) is ungraded and excluded."},
+  {"title": "Problem Set 5", "kind": "pset", "due": "2025-10-06", "week": null, "weight_percent": 5.56, "evidence": "Differentiation 5.10", "note": "Due 10/6 sits on the preceding line (\"Integration II, 5.6-5.7, 10/6\")."},
+  {"title": "Problem Set 6", "kind": "pset", "due": "2025-10-14", "week": null, "weight_percent": 5.56, "evidence": "Random Processes", "note": "Due 10/14 sits on the preceding line (\"Interpolation, 5.11, 10.1 10/14\"); 10/14 is also listed as \"No class\" but the problem set is still due."},
+  {"title": "Problem Set 7", "kind": "pset", "due": "2025-10-27", "week": null, "weight_percent": 5.56, "evidence": "10/16 Linear Algebra I 6.1 10/27"},
+  {"title": "Problem Set 8", "kind": "pset", "due": "2025-11-03", "week": null, "weight_percent": 5.56, "evidence": "Eigensystems I", "note": "Due 11/3 sits on the preceding line (\"Linear Algebra II, 2.6N, 6.2 11/3\")."},
+  {"title": "Problem Set 9", "kind": "pset", "due": "2025-11-10", "week": null, "weight_percent": 5.56, "evidence": "finding (Last Homework)", "note": "Due 11/10 sits on the preceding line (\"Eigensystems II, Root- 6.3 11/10\")."},
+  {"title": "Final Project Presentation", "kind": "presentation", "due": null, "week": null, "weight_percent": 25, "evidence": "Project presentations will take place on December 1-5.", "note": "Window Dec 1-5, 2025; individual team slot not given."},
+  {"title": "Final Project Report and repository code", "kind": "project", "due": "2025-12-15", "week": null, "weight_percent": 25, "evidence": "The final report and the repository code are due December 15."}
+ ],
+ "notes": "Problem sets 50% / 9 = 5.56% each. Optional draft report (Dec 1) excluded: optional/ungraded. Team declaration (week of Sep 23 / 9/29) excluded: ungraded. Year from Fall 2025."
+}

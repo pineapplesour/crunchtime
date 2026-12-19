@@ -1,0 +1,12 @@
+{"url": "https://opencourse.inf.ed.ac.uk/sites/default/files/https/opencourse.inf.ed.ac.uk/cdi1/2025/cd1-coursehandbook-2526_1.pdf",
+ "university": "University of Edinburgh",
+ "course": "Case Studies in Design Informatics 1 (CDI1), 2025/26",
+ "term_start_monday": "2025-09-15",
+ "day_first": true,
+ "deadlines": [
+  {"title": "CW1.1: Comparing two different approaches to design research", "kind": "paper", "due": "2025-10-13", "week": null, "weight_percent": 5, "evidence": "Submission. Deadline: 13th October 2025, 12:00.", "note": "Pass/fail."},
+  {"title": "CW1.2: Case study analysis reflection and analysis", "kind": "paper", "due": "2025-12-08", "week": null, "weight_percent": 45, "evidence": "Deadline: 8th December 2025, 12:00."},
+  {"title": "CW2.1: Portfolio or research report for a Probe or Co-design study", "kind": "project", "due": "2026-01-12", "week": null, "weight_percent": 45, "evidence": "Submission. Deadline: 12th January 2026, 12:00.", "note": "Due after end of semester 1 teaching."}
+ ],
+ "notes": "CW2.2 weekly engagement (5%, 'Friday, each week from Week 1') excluded: recurring, not individually dated (and text contradicts itself: 'starting from Week 2'). Week table uses 'w/c 15th Sep' (no year)."
+}

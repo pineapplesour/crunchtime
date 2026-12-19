@@ -1,0 +1,13 @@
+{"url": "https://programsandcourses.anu.edu.au/2025/course/ECON2014/First%20Semester/2230",
+ "university": "Australian National University",
+ "course": "ECON2014 (Managerial Economics), First Semester 2025",
+ "term_start_monday": "2025-02-17",
+ "day_first": true,
+ "deadlines": [
+  {"title": "A2 - Video-submission", "kind": "presentation", "due": "2025-03-23", "week": 5, "weight_percent": 10, "evidence": "A2 - Video-submission (10% of total marks) – DUE 23-3-25 23:59 (WEEK 5) | 10 % | 23/03/2025 | 30/03/2025 | 1,2,3,4,5", "note": "30/03/2025 is the return date (trap)."},
+  {"title": "A3 - Company Analysis", "kind": "paper", "due": "2025-04-20", "week": 7, "weight_percent": 30, "evidence": "Due date: 20 April, 2025, 23:59pm via Turnitin submission"},
+  {"title": "A4 - Team Presentation", "kind": "presentation", "due": "2025-05-18", "week": 11, "weight_percent": 20, "evidence": "A4 - Team Presentation (20% of total marks) – DUE 11-5-25 and 18-5-25. (WEEKS 10 and 11) | 20 % | 18/05/2025 | 28/05/2025 | 1,2,3,4,5", "note": "Presentations in tutorials of weeks 10 and 11 (team-dependent); official Due Date 18/05/2025."},
+  {"title": "A5 - Final Written Exam", "kind": "final", "due": null, "week": 13, "weight_percent": 30, "evidence": "A5 - Final Written Exam (30% of total marks) – EXAM WEEK", "note": "Due Date shown as '*'; 27/06/2025 is the result-return date, not the exam."}
+ ],
+ "notes": "A1 Participation (10%, Weeks 2-11, nominal 'Due Date: 25/05/2025') excluded as participation. Return-of-assessment dates are traps. Dates appear as D-M-YY ('23-3-25') and DD/MM/YYYY."
+}

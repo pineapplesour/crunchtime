@@ -1,5 +1,6 @@
 // Score the parser against the hand-made answer keys in eval/real/.
-// usage: node eval/run.mjs <dir with NN-slug.txt files> [dev|test|all] [-v]
+// usage: node eval/run.mjs <dir with NN-slug.txt files> [dev|test|all|holdout] [-v]
+// "holdout" scores the second set (eval/real2/), which is only ever printed as totals: no per-file misses.
 import fs from "node:fs";
 import path from "node:path";
 import { parseSyllabus } from "../site/parse.mjs";
@@ -7,12 +8,13 @@ import { parseSyllabus } from "../site/parse.mjs";
 const [dir, split = "dev", verbose] = process.argv.slice(2);
 const DEV = ["01", "03", "09", "12"];
 const here = path.dirname(new URL(import.meta.url).pathname);
-const keys = fs.readdirSync(path.join(here, "real")).filter((f) => f.endsWith(".labels.json")).sort()
-  .filter((f) => split === "all" || (split === "dev") === DEV.includes(f.slice(0, 2)));
+const KEYDIR = split === "holdout" ? "real2" : "real";
+const keys = fs.readdirSync(path.join(here, KEYDIR)).filter((f) => f.endsWith(".labels.json")).sort()
+  .filter((f) => split === "all" || split === "holdout" || (split === "dev") === DEV.includes(f.slice(0, 2)));
 const T = { gold: 0, found: 0, kindOk: 0, wGold: 0, wOk: 0, pred: 0, predOk: 0, nullGold: 0, nullFound: 0 };
 const rows = [];
 for (const f of keys) {
-  const key = JSON.parse(fs.readFileSync(path.join(here, "real", f), "utf8"));
+  const key = JSON.parse(fs.readFileSync(path.join(here, KEYDIR, f), "utf8"));
   const txt = path.join(dir, f.replace(".labels.json", ".txt"));
   if (!fs.existsSync(txt)) { console.log("missing", txt); continue; }
   // As in the app: the student sets "Week 1 starts" if the syllabus gives it; dates order is detected automatically.
@@ -35,7 +37,7 @@ for (const f of keys) {
   const nullFound = nullGold.filter((g) => r.items.some((p) => !p.due && p.kind === g.kind)).length;
   T.gold += gold.length; T.found += found; T.kindOk += kindOk; T.wGold += wGold; T.wOk += wOk; T.pred += pred.length; T.predOk += used.size; T.nullGold += nullGold.length; T.nullFound += nullFound;
   rows.push([f.slice(0, -12), `${found}/${gold.length}`, `${kindOk}/${found}`, `${wOk}/${wGold}`, `${extra.length} extra`]);
-  if (verbose) {
+  if (verbose && split !== "holdout") {
     console.log(`\n## ${f}  term ${r.termStart}`);
     for (const m of miss) console.log("  MISS", m);
     for (const e of extra) console.log("  EXTRA", e.due, e.kind, e.title, "|", e.line.slice(0, 90));

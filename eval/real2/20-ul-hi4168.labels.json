@@ -1,0 +1,11 @@
+{"url": "https://specialcollections.ul.ie/wp-content/uploads/2025/09/HI4168_Country_House_Ireland_outline_2025-6.pdf",
+ "university": "University of Limerick",
+ "course": "HI4168 (The Country House in Ireland), Autumn 2025",
+ "term_start_monday": "2025-09-08",
+ "day_first": true,
+ "deadlines": [
+  {"title": "Research project draft", "kind": "project", "due": "2025-11-02", "week": 8, "weight_percent": null, "evidence": "a. Draft due: Week 8: 11.59pm, Sunday, 2 November 2025", "note": "Draft is part of the 75% research project component; separate weight not given."},
+  {"title": "Research project final submission", "kind": "project", "due": "2025-12-07", "week": 13, "weight_percent": 75, "evidence": "b. Final submission: Week 13: 11.59pm, Sunday, 7 December 2025", "note": "75% covers the whole project component (draft + final)."}
+ ],
+ "notes": "Weekly learning-journal posts ('every Sunday, Weeks 1-7; 9-12', part of 25% participation) excluded: recurring rule, not individually dated. Term start derived from Week 8 Sunday = 2 Nov 2025."
+}
