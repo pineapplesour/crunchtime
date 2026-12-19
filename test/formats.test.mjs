@@ -212,3 +212,25 @@ test("titles without times or 'last day of classes'; points out of 100; lecture 
   assert.deepEqual(r.items.map((i) => [i.title, i.due, i.weight]), [["MIDTERM EXAM", "2026-10-15", 25], ["In-class exam", "2026-11-05", 20], ["Final project report", "2026-12-04", null]]);
   assert.ok(r.unused.some((u) => /finals week/.test(u.line)));
 });
+
+// r08 reviewer inputs
+test("'Quizzes every Thursday except midterm weeks' are quizzes, and skip the midterm weeks; late policy is not a deadline", () => {
+  const r = parseSyllabus("MATH 1A Spring 2027\nQuizzes: every Thursday starting Jan 14 except midterm weeks (10%)\nMidterm 1: Feb 4\nMidterm 2: Mar 4\nFinal exam: May 6\nLate policy: 10% off per day after the deadline of Apr 1.");
+  const q = r.items.filter((i) => i.kind === "quiz");
+  assert.ok(q.length >= 10 && q[0].title === "Quiz 1");
+  assert.ok(!q.some((i) => i.due === "2027-02-04" || i.due === "2027-03-04"));
+  assert.equal(r.items.filter((i) => i.kind === "midterm").length, 2);
+  assert.ok(!r.items.some((i) => /late/i.test(i.title)) && !r.unused.some((u) => /Late policy/.test(u.line)));
+});
+test("points-based grading becomes percent; group formation is not a project deadline", () => {
+  const r = parseSyllabus("CS 4400 Fall 2026\nGrade breakdown (points): Labs 4 x 50 pts = 200; Midterm 150 pts; Final exam 250 pts; Project 200 pts\nTotal 800 points\nMidterm: Oct 20\nFinal exam: Dec 15\nProject due Dec 4\nOct. 27 Sharding Lab 3 due; project groups formed");
+  assert.deepEqual(r.items.map((i) => [i.kind, i.weight]), [["midterm", 18.8], ["lab", 6.3], ["project", 25], ["final", 31.3]]);
+  assert.deepEqual(r.unmatched.map((u) => [u.kind, u.count, u.found]), [["lab", 4, 1]]);
+});
+test("'First class: Tuesday January 5' sets week 1; a graded exam 'in the May exam period' is listed", () => {
+  const r = parseSyllabus("PHYS 2B Winter 2027\nFirst class: Tuesday January 5.\nHomework is due every Friday.");
+  assert.equal(r.termStart, "2027-01-04");
+  assert.ok(r.items.every((i) => i.due));
+  const uk = parseSyllabus("HIST 2001 2026/27 semester 2\nExam (25%) in the May exam period\nEssay (75%) due 14/03/2027");
+  assert.ok(uk.unused.some((u) => /exam period/.test(u.line)));
+});

@@ -56,7 +56,7 @@ So expect to fix rows on the Check step. The app is built around that: every row
 
 ```bash
 python3 tools/serve.py 8080      # then open http://localhost:8080  (applies the same headers as production)
-npm test                         # 49 unit tests (Node 20+), no dependencies
+npm test                         # 52 unit tests (Node 20+), no dependencies
 node eval/run.mjs <dir> all      # accuracy on real syllabi (see eval/README.md for getting the texts)
 python e2e/smoke.py http://localhost:8080 shots/   # browser test on desktop and phone sizes (needs Playwright)
 ```

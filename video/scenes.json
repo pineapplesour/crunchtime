@@ -21,7 +21,7 @@
  },
  {
   "id": "term",
-  "say": "Now the whole term on one chart. If I start each task the usual few days before it's due, five weeks go over my free hours. The worst is the last week of April: forty-six hours of work for twenty-five hours of time."
+  "say": "Now the whole term on one chart, with all five classes. If I start each task the usual few days before it's due, five weeks go over my free hours. The worst is the last week of April: forty-six hours of work for twenty-five hours of time."
  },
  {
   "id": "drag",
@@ -49,7 +49,7 @@
  },
  {
   "id": "accuracy",
-  "say": "I tested it on real syllabi, with answer keys written before each run. The first blind score was fifty-eight percent: I had overfitted to my own samples. After fixing that, a fresh set of twelve syllabi from twelve other universities still scored fifty-nine percent. So I changed the goal from never miss, to never miss silently: on that set, four in five deadlines are now found, or one click away. I used Claude as a coding assistant, and the narration is synthetic."
+  "say": "I tested it on real syllabi, with answer keys written before each run. The first blind score was fifty-eight percent: I had overfitted to my own samples. After fixing that, a fresh set of twelve syllabi from twelve other universities still scored fifty-nine percent, its only single-shot score. So I changed the goal from never miss, to never miss silently. Measured again on that set, four in five deadlines are now found, or one click away. I used Claude as a coding assistant, and the narration is synthetic."
  },
  {
   "id": "close",
