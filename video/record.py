@@ -169,7 +169,7 @@ with sync_playwright() as p:
         sel = ".item.check .from summary"
         pg.evaluate("() => { const e = [...document.querySelectorAll('.item.check')].find(x => x.querySelector('.t').value.startsWith('Presentations')); e.querySelector('details').open = true; e.id = 'demo-pres'; }")
         move(pg, "#demo-pres .src", tick); wait(1.8, tick)
-        scroll_to(pg, top_of(pg, ".missing") - 250, tick, 1.0); move(pg, ".missing p", tick); wait(1.5, tick)
+        scroll_to(pg, top_of(pg, ".missing") - 250, tick, 1.0); move(pg, ".missing p", tick); wait(3.2, tick)
         pg.evaluate("() => { const d = document.querySelector('.unused'); if (d) d.open = true; }")
         if pg.locator(".unused").count(): scroll_to(pg, top_of(pg, ".unused") - 200, tick, 0.8); move(pg, ".unused li .link", tick)
     scene(pg, "check", check)

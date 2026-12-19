@@ -157,9 +157,10 @@ function renderReview() {
     // Grading lines with no dated item: a deadline the parser may have missed
     for (const u of (c.unmatched || []).filter((u) => !u.dismissed)) {
       sec.append(el("div", { class: "missing" },
-        el("p", {}, el("b", { text: `${u.weight}% for ${KIND_NAME(u.kind)}` }), ` is in the grading section, but we found no date for it.`),
+        u.count ? el("p", {}, el("b", { text: `The grading section counts ${u.count} ${KIND_NAME(u.kind)} items` }), `, but we found ${u.found} with a date. One may be missing.`)
+          : el("p", {}, el("b", { text: `${u.weight}% for ${KIND_NAME(u.kind)}` }), ` is in the grading section, but we found no date for it.`),
         el("small", { text: `"${u.text}"` }),
-        el("div", {}, el("button", { class: "btn ghost small", onclick: () => { c.items.push({ id: "i" + S.seq++, title: u.text.replace(/\(?\d{1,3}(\.\d+)?\s?%\)?/g, "").replace(/[:.\-\s]+$/, "").trim().slice(0, 60) || KINDS[u.kind].label, kind: u.kind, due: null, weight: u.weight, line: u.text, confidence: "high", flags: [], edited: true }); u.dismissed = true; save(); renderReview(); } }, "Add it, I'll pick the date"),
+        el("div", {}, el("button", { class: "btn ghost small", onclick: () => { c.items.push({ id: "i" + S.seq++, title: u.count ? `${KINDS[u.kind].label} ${u.found + 1}` : u.text.replace(/\(?\d{1,3}(\.\d+)?\s?%\)?/g, "").replace(/[:.\-\s]+$/, "").trim().slice(0, 60) || KINDS[u.kind].label, kind: u.kind, due: null, weight: u.count ? Math.round((u.weight / u.count) * 10) / 10 : u.weight, line: u.text, confidence: "high", flags: [], edited: true }); u.dismissed = true; save(); renderReview(); } }, "Add it, I'll pick the date"),
           el("button", { class: "link", onclick: () => { u.dismissed = true; save(); renderReview(); } }, "Not a deadline"))));
     }
     // weights that add up to more than the whole grade: something was counted twice
@@ -347,16 +348,17 @@ function drawChart(ws) {
     if (key === "usual") {
       // stack by course below the cap line; anything over this week's hours is red
       let acc = 0;
+      const over = val >= w.cap + 0.5; // same rule as the headline: under half an hour over is not a crunch
       courses.forEach((c, ci) => {
         const h = w.byCourse[c] || 0; if (!h) return;
         const lo = acc, hi = acc + h; acc = hi;
-        const blueHi = Math.min(hi, w.cap);
+        const blueHi = over ? Math.min(hi, w.cap) : hi;
         if (blueHi > lo) g.append(sv("rect", { x, width: wd, y: y(blueHi), height: Math.max(0, y(lo) - y(blueHi)), fill: COURSE_SHADES[ci % 6] }));
         const redLo = Math.max(lo, w.cap);
-        if (hi > redLo) g.append(sv("rect", { x, width: wd, y: y(hi), height: Math.max(0, y(redLo) - y(hi)), fill: "#f04452" }));
+        if (over && hi > redLo) g.append(sv("rect", { x, width: wd, y: y(hi), height: Math.max(0, y(redLo) - y(hi)), fill: "#f04452" }));
       });
     } else g.append(sv("rect", { x, width: wd, y: y(val), height: Math.max(0, y(0) - y(val)), fill: "#3182f6" }));
-    if (val > w.cap + 0.05) { const t = sv("text", { x: x + wd / 2, y: y(val) - 6, "text-anchor": "middle", class: "over" }); t.textContent = Math.round(val); g.append(t); }
+    if (val >= w.cap + 0.5) { const t = sv("text", { x: x + wd / 2, y: y(val) - 6, "text-anchor": "middle", class: "over" }); t.textContent = Math.round(val); g.append(t); }
     const tl = sv("title"); tl.textContent = `Week of ${fmt(w.week)}: ${h1(val)} h of work, ${h1(w.cap)} h free`; g.append(tl);
     svg.append(g);
     if (ws.length <= 10 || i % Math.ceil(ws.length / 8) === 0) { const t = sv("text", { x: x + wd / 2, y: H - 10, "text-anchor": "middle", class: "ax" }); t.textContent = fmt(w.week); svg.append(t); }

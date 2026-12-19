@@ -37,7 +37,7 @@ const KIND_RULES = [
   ["pset", /\b(problem\s*sets?|p-?sets?|ps\s?\d+|homeworks?|hw\s?#?\d*|assignments?|exercises?|worksheets?|discussion posts?|discussions?\s*(?:board|forum|#?\d+)|coding challenges?|course\s?work|assessment\s+\d+|assessment task|deliverables?|milestones?|checkpoints?)\b|과제|숙제/i],
 ];
 // Lines that carry a date but are not graded work.
-const SKIP = /\b(will be (on|covered)|(exam|midterm|final) review|review sessions?|covers? chapters?|material for|topics? for|review for|prepare for|no (homework|quiz|lab|assignment|class|lecture|exam)s?\b|(exam|examination|review|study) (week|period)|requisites?|prepare for|no class(es)?|holiday|(?<!\b(?:before|after|until|following)\s(?:the\s)?(?:spring\s|fall\s|winter\s|reading\s|mid-?term\s)?)break|recess|thanksgiving|withdraw(al)?|add\/drop|drop deadline|last day to|office hours?|classes (begin|start|end)|first day of class|reading day|study day|university closed|campus closed|graded and returned|returned|solutions? (posted|released)|released?|posted|available|will be (posted|released)|opens?|out\b|feedback (will be )?(given|provided)|results? (released|available))|휴강|공휴일|보강/i;
+const SKIP = /\b(will be (on|covered)|(exam|midterm|final) review|review sessions?|covers? chapters?|material for|topics? for|review for|prepare for|no (homework|quiz|lab|assignment|class|lecture|exam)s?\b|(exam|examination|review|study) (week|period)|requisites?|prepare for|no class(es)?|holiday|(?<!\b(?:before|after|until|following)\s(?:the\s)?(?:spring\s|fall\s|winter\s|reading\s|mid-?term\s)?)break|recess|thanksgiving|withdraw(al)?|add\/drop|drop deadline|last day to|office hours?|classes (begin|start|end)|first day of class|reading day|study day|university closed|campus closed|graded and returned|returned|solutions? (posted|released)|released?|posted|available|will be (posted|released)|opens?|out\b(?!\s+of\b)|discussion of|guidelines|overview of|introduction to|intro to|feedback (will be )?(given|provided)|results? (released|available))|휴강|공휴일|보강/i;
 const NOT_GRADED = /\b(participation|attendance|engagement|extra credit|bonus|ungraded|not graded|no credit|practice|optional|self-check|for practice)\b|출석|참여도?/i;
 const DUE = /\b(due|submit(?:ted|ting)?|submission|deadline|hand(?:ed)? in|turn(?:ed)? in|closes?)\b|마감|제출/i;
 
@@ -59,12 +59,13 @@ export function normalizeWeights(text) {
     .replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|ten|fifteen|five)(?:[\s-](one|two|three|four|five|six|seven|eight|nine))?\s*(?:per\s?cent|percent)\b/gi,
       (_, a, b) => `${UNITS[a.toLowerCase()] + (b ? SMALL[b.toLowerCase()] : 0)}%`)
     .replace(/(\d{1,3}(?:\.\d+)?)\s*(?:per\s?cent|percent|pct)\b/gi, "$1%")
+    .replace(/\b(\d{1,2})\s*(?:pts|points)\s+(?:out\s+)?of\s+(?:the\s+)?100\b(?:\s+(?:pts|points))?/gi, "$1%")
     // a dotted leader ending in a bare number is a grading line ("Midterm examination ..... 25")
     .replace(/^(\s*[A-Za-z][^\n]*?\S)\s*\.{4,}\s*(\d{1,2}(?:\.\d+)?)\s*$/gm, (m, a, n) => (+n > 0 && +n <= 60 ? `${a} ${n}%` : m));
 }
 
 // a line that talks about a day we could not turn into a date
-const LOOKS_DATED = new RegExp(`\\b${MON}\\b|\\b\\d{1,2}(st|nd|rd|th)\\b|\\b${WD}\\b|\\b(weeks?|days?)\\s+(after|before|later)\\b|\\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\\s+week\\b`, "i");
+const LOOKS_DATED = new RegExp(`\\b${MON}\\b|\\b\\d{1,2}(st|nd|rd|th)\\b|\\b${WD}\\b|\\b(weeks?|days?)\\s+(after|before|later)\\b|\\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\\s+week\\b|\\b(finals?|exam|reading|study)\\s+(week|period)\\b|\\b(last|first)\\s+(day|week)\\s+of\\b`, "i");
 const pad = (n) => String(n).padStart(2, "0");
 export const iso = (d) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 export const fromIso = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
@@ -129,6 +130,16 @@ export function findDates(s, ctx = {}) {
     if (a < 1 || a > 12) continue;
     push(withYear(a - 1, b, m[3] ? +m[3] : 0, ctx), m, /[-\u2013]/.test(m[0]) ? { range: true } : {});
   }
+  // "released Feb 3; due Wednesday the 10th": a bare day number takes the month of the date before it
+  const bare = new RegExp(`\\b(?:${WD},?\\s+)?the\\s+(\\d{1,2})(?:st|nd|rd|th)\\b(?!\\s+(?:of|week|day|class|lecture)\\b)`, "gi");
+  while ((m = bare.exec(s))) {
+    const prev = out.filter((x) => x.date && x.index < m.index).pop();
+    if (!prev) continue;
+    const p = fromIso(prev.date), day = +m[2];
+    let dt = valid(p.getUTCFullYear(), p.getUTCMonth(), day);
+    if (dt && day < p.getUTCDate()) dt = valid(p.getUTCFullYear() + (p.getUTCMonth() === 11 ? 1 : 0), (p.getUTCMonth() + 1) % 12, day);
+    push(dt, m);
+  }
   // "Week 7", "Wk 7 Thu", "Week 7 (Thursday)", "7주차"; resolved against the term start (Monday of week 1)
   const wk = new RegExp(`\\b(?:week|wk)\\.?\\s*(\\d{1,2})\\b(?:[\\s,(:-]*${WD}\\b)?|(\\d{1,2})\\s*주\\s*차`, "gi");
   while ((m = wk.exec(s))) {
@@ -174,7 +185,7 @@ export function kindOf(s) {
 const NUM_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
 // "Problem sets (6) 30%", "Two midterms 40%", "3 quizzes" -> how many items share the weight
 function countIn(s) {
-  let m = /\((\d{1,2})\)|(?:^|\s)(\d{1,2})\s+(?:mid|exam|quiz|problem|homework|hw|assign|lab|paper|essay|project|present|test|report)/i.exec(s);
+  let m = /\((\d{1,2})(?:\)|,(?!\d)|\s+(?:total|items|in total))|(?:^|\s)(\d{1,2})\s+(?:mid|exam|quiz|problem|homework|hw|assign|lab|paper|essay|project|present|test|report)/i.exec(s);
   if (m) return +(m[1] || m[2]);
   m = new RegExp(`\\b(${Object.keys(NUM_WORDS).join("|")})\\b`, "i").exec(s);
   return m ? NUM_WORDS[m[1].toLowerCase()] : null;
@@ -192,15 +203,16 @@ function cleanTitle(seg, dates, kind) {
   let t = seg;
   for (const d of [...dates].sort((a, b) => b.index - a.index)) t = t.slice(0, d.index) + " " + t.slice(d.index + d.length);
   t = t.replace(/\((?:worth|counts?|weighted|weight)[^)]*\)/gi, " ").replace(/\.{3,}/g, " ").replace(/\(?\d{1,3}(?:\.\d+)?\s?%\)?/g, " ")
-    .replace(/\d{1,2}(:\d\d)?\s*(-\s*\d{1,2}(:\d\d)?\s*)?(am|pm|a\.m\.|p\.m\.)(?![a-z])|\d{1,2}:\d\d(\s*-\s*\d{1,2}:\d\d)?/gi, " ")
+    .replace(/\d{1,2}(:\d\d)?\s*([-\u2013]\s*\d{1,2}(:\d\d)?\s*)?(am|pm|a\.m\.|p\.m\.)(?![a-z])|\d{1,2}:\d\d(\s*[-\u2013]\s*\d{1,2}:\d\d)?/gi, " ")
+    .replace(/\b(the\s+)?(last|first|final)\s+(day|week)\s+of\s+(classes|class|term|semester|lectures?)\b/gi, " ")
     .replace(/\b(the (friday|monday|tuesday|wednesday|thursday|saturday|sunday) of)\b/gi, " ").replace(/\b(due|on|by|at|before|in class|in lecture|in seminar|online|submit(ted)?|deadline|out|assigned|released|posted|is|are|will be)\b/gi, " ")
     .replace(/마감|제출|까지/g, " ")
     .replace(new RegExp(`\\b${WD}\\b\\.?`, "gi"), " ")
     .replace(/\([\s,;:]*\)|\(\s*[일월화수목금토]\s*\)/g, " ")
     .replace(/[\s:,;]+(?=[:,;)])/g, "")
     .replace(/\b(the|of|a)\s*$/i, "")
-    .replace(/^[\s\-\u2013\u2014\u2022*:|.,)(]+|[\s\-\u2013\u2014\u2022*:|.,(]+$/g, "")
-    .replace(/\s{2,}/g, " ").trim().replace(/(\s+(the|of|a|on|by|end|start|beginning))+$/i, "").replace(/^(end|start|beginning)$/i, "");
+    .replace(/^[\s\-\u2013\u2014\u2022*:|.,)(]+|[\s\-\u2013\u2014\u2022*:;|.,(]+$/g, "")
+    .replace(/\s{2,}/g, " ").trim().replace(/(\s+(the|of|a|on|by|end|start|beginning|worth|counts?))+$/i, "").replace(/^(end|start|beginning)$/i, "");
   // Prose ("The midterm will be held ...") or leftovers: use the work's own name instead.
   if (!t || t.split(" ").length > 8 || /^(the|this|your|all|each|there|we|you|students?|it)\b/i.test(t) || !/[a-z가-힣]{2}/i.test(t)) return shortTitle(seg, kind);
   if (t.length > 70) t = t.slice(0, 67).replace(/\s\S*$/, "") + "...";
@@ -280,7 +292,8 @@ export function guessTermStart(text, ctx = {}) {
 // Split a line into cells and sentences; a cell that is only a weight ("35%") belongs to the cell before it.
 function segmentsOf(line, ctx) {
   const cells = [];
-  for (const c of line.split(/\s*(?:;|\||\t| {3,}|\u2022)\s*/).filter(Boolean)) {
+  // "released Feb 3; due Wednesday the 10th" stays one piece: the due part needs the date before it
+  for (const c of line.split(/\s*(?:;(?!\s*(?:due|submit|deadline)\b)|\||\t| {3,}|\u2022)\s*/).filter(Boolean)) {
     if (cells.length && /^\(?\d{1,3}(\.\d+)?\s?%\)?(\s*each)?$/i.test(c)) cells[cells.length - 1] += " " + c; else cells.push(c);
   }
   const out = [];
@@ -358,6 +371,8 @@ export function parseSyllabus(text, opts = {}) {
       // "Homework is due every Friday starting February 5" / "Reading quiz every Monday, 10% total"
       const ev = new RegExp(`\\b(every|each)\\s+(?:other\\s+|second\\s+)?(?:${WD_PLURAL.slice(0, -1)}|${WD}s?)|week)\\b|\\bbi-?weekly\\b`, "i").exec(seg);
       // "Problem sets are posted Mondays and are due the following Monday"
+      const ev4 = !ev && /\bdue\s+(?:on\s+)?(sundays|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays)\b/i.exec(seg);
+      if (ev4 && !/\bfollowing|next\b/i.test(seg)) { repeats.push({ seg, kind, ev: Object.assign([ev4[0], null, ev4[1].replace(/s$/i, ""), null], { index: ev4.index }), ds, weight, raw, lineNo }); return; }
       const ev2 = !ev && new RegExp(`\\b${WD_PLURAL}\\b[^.]*\\bdue\\s+(?:on\\s+)?(?:the\\s+)?(?:following|next)\\s+${WD}\\b|\\bweekly\\b[^.]*\\bdue\\s+(?:on\\s+)?${WD_PLURAL}\\b`, "i").exec(seg);
       const ev3 = !ev && !ev2 && new RegExp(`\\b(?:the\\s+)?${WD}\\s+(?:after|following)\\s+each\\b`, "i").exec(seg);
       if (ev3) { repeats.push({ seg, kind, ev: Object.assign([ev3[0], null, ev3[1], null], { index: ev3.index }), ds, weight, raw, lineNo }); return; }
@@ -495,7 +510,7 @@ function expandRepeats(repeats, items, ctx) {
 const STOP = new Set(["the", "and", "for", "your", "with", "each", "due", "exam", "words", "points", "grade", "total"]);
 const stems = (s) => new Set((s.toLowerCase().match(/[a-z]{3,}|[가-힣]{2,}/g) || []).filter((w) => !STOP.has(w)).map((w) => w.slice(0, 5)));
 export function assignWeights(items, categories) {
-  const groups = new Map();
+  const groups = new Map(), short = [];
   for (const it of items) {
     if (it.weight != null) continue;
     const cats = categories.filter((c) => c.kind === it.kind);
@@ -516,16 +531,19 @@ export function assignWeights(items, categories) {
   for (const [c, its] of groups) {
     const each = /\beach\b|각/i.test(c.text);
     const many = its.length === 1 && !each && ((c.count || 0) > 1 || /\b(homework|quizzes|labs|assignments|essays|papers|problem sets|exercises|reports|tests|exams|midterms)\b/i.test(c.text));
+    // "Problem sets (5, equal weight) 25%" but only 4 found: 5% each, and say one is missing
+    const n = !each && c.count > 1 && c.count <= 30 ? c.count : its.length;
+    if (n > its.length) short.push({ kind: c.kind, weight: c.weight, text: c.text.trim().slice(0, 80), count: n, found: its.length });
     its.forEach((i) => {
-      if (many) { i.flags.push("weight-shared"); i.confidence = "low"; }
-      i.weight = each ? c.weight : round1(c.weight / its.length);
-      i.weightFrom = each ? `grading: ${c.weight}% each` : its.length > 1 ? `grading: ${c.weight}% / ${its.length}` : `grading: ${c.weight}%`;
+      if (many && n === its.length) { i.flags.push("weight-shared"); i.confidence = "low"; }
+      i.weight = each ? c.weight : round1(c.weight / n);
+      i.weightFrom = each ? `grading: ${c.weight}% each` : n > 1 ? `grading: ${c.weight}% / ${n}` : `grading: ${c.weight}%`;
     });
   }
   // A grading line is covered if items were matched to it, or a dated item of its kind shares its words or number.
   const covered = (c) => groups.has(c) || items.some((i) => i.due && i.kind === c.kind && i.weightFrom === "line" && (overlap(i.title, c.text) || sameNum(i.title, c.text)))
     || (!categories.some((d) => d !== c && d.kind === c.kind) && items.some((i) => i.due && i.kind === c.kind));
-  return categories.filter((c) => !covered(c)).map((c) => ({ kind: c.kind, weight: c.weight, text: c.text.trim().slice(0, 80) }));
+  return categories.filter((c) => !covered(c)).map((c) => ({ kind: c.kind, weight: c.weight, text: c.text.trim().slice(0, 80) })).concat(short);
 }
 const overlap = (a, b) => { const sa = stems(a), sb = stems(b); return [...sa].some((w) => sb.has(w)); };
 const ROMAN_N = { i: "1", ii: "2", iii: "3", iv: "4" };

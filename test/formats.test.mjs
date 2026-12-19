@@ -194,3 +194,21 @@ test("'each Tuesday' is a schedule, not 'each' weight: 25% is shared", () => {
   const hw = r.items.filter((i) => i.kind === "pset");
   assert.ok(Math.abs(hw.reduce((a, i) => a + i.weight, 0) - 25) < 1);
 });
+
+// r07 reviewer inputs
+test("grading count wins: '(5, equal weight) 25%' is 5% each, and a missing one is reported", () => {
+  const r = parseSyllabus("MATH 300 Spring 2027\nProblem sets (5, equal weight) ........ 25%\nProblem set 1 released Feb 3; due Wednesday the 10th\nPS2 due 2/24, PS3 due 3/17, PS4 due 4/7");
+  assert.deepEqual(r.items.map((i) => [i.due, i.weight]), [["2027-02-10", 5], ["2027-02-24", 5], ["2027-03-17", 5], ["2027-04-07", 5]]);
+  assert.deepEqual(r.unmatched.map((u) => [u.count, u.found]), [[5, 4]]);
+});
+test("'30% total, 6 assignments, due Fridays starting Sept 4' is six weekly items", () => {
+  const r = parseSyllabus("ECON 100 Fall 2026\nHomework: 30% total, 6 assignments, due Fridays starting Sept 4\nFinal exam Dec 11");
+  const hw = r.items.filter((i) => i.kind === "pset");
+  assert.equal(hw.length, 6);
+  assert.ok(hw.every((h) => h.weight === 5));
+});
+test("titles without times or 'last day of classes'; points out of 100; lecture topics are not deadlines; 'finals week' is listed", () => {
+  const r = parseSyllabus("PSYC 101 Fall 2026\nWeek 8: MIDTERM EXAM - Thursday Oct 15, 7\u20139 PM, 25%\nSep 21 \u2013 discussion of reading response guidelines\nIn-class exam 11/5 worth 20 pts out of 100\nPortfolio due finals week\nFinal project report: due by 11:59pm on the last day of classes (December 4)");
+  assert.deepEqual(r.items.map((i) => [i.title, i.due, i.weight]), [["MIDTERM EXAM", "2026-10-15", 25], ["In-class exam", "2026-11-05", 20], ["Final project report", "2026-12-04", null]]);
+  assert.ok(r.unused.some((u) => /finals week/.test(u.line)));
+});
