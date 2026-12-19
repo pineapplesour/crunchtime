@@ -90,3 +90,41 @@ test("term start from 'begins <date>' and week-based items", () => {
   assert.equal(r.termStart, "2027-02-22");
   assert.equal(r.items[0].due, "2027-04-02");
 });
+
+// r03 reviewer inputs
+test("ordinal dates and spelled-out percent", () => {
+  const r = parseSyllabus("ENGL 2100 Spring 2027\nEssay 1 is due on the 5th of February.\nYour second essay is due on Friday the 12th of March (worth thirty percent).");
+  assert.deepEqual(r.items.map((i) => [i.due, i.weight]), [["2027-02-05", null], ["2027-03-12", 30]]);
+  assert.equal(r.items[0].title, "Essay 1");
+});
+test("released X, submitted by Y: the submission date; 2026/27 semester 2 is 2027", () => {
+  const r = parseSyllabus("HIST 3300\n2026/27, semestre 2\nThe take-home exam will be released 20/04 and must be submitted by 23/04 at noon (40 per cent).");
+  assert.equal(r.items.length, 1);
+  assert.equal(r.items[0].due, "2027-04-23");
+  assert.equal(r.items[0].weight, 40);
+});
+test("posted Mondays, due the following Monday", () => {
+  const r = parseSyllabus("MATH 2210 Spring 2027\nProblem sets are posted Mondays and are due the following Monday at 5pm, starting Feb 8.\nFinal exam May 10");
+  const ps = r.items.filter((i) => i.kind === "pset");
+  assert.ok(ps.length >= 10, "one per week");
+  assert.equal(ps[0].due, "2027-02-15");
+});
+test("dotted-leader grading without % signs", () => {
+  const r = parseSyllabus("PHYS 1010 Fall 2026\nProblem sets (best 5 of 6) .......... 25\nMidterm examination ..... 25\nFinal examination ........ 50\nMidterm: Oct 14\nFinal: Dec 12\nPS1 due Sep 10");
+  assert.deepEqual(r.items.map((i) => i.weight), [25, 25, 50]);
+});
+test("Exam I and Exam II each get their own 20%, no contradictory warning", () => {
+  const r = parseSyllabus("CHEM 1500 Spring 2027\nGrading: Exam I 20%, Exam II 20%, Final 40%, Homework 20%\nExam I: Feb 18\nExam II: Mar 25\nFinal exam: May 6\nHW1 due Jan 28");
+  assert.deepEqual(r.items.filter((i) => i.kind === "midterm").map((i) => i.weight), [20, 20]);
+  assert.deepEqual(r.unmatched, []);
+});
+test("'HW2, Quiz 1' in one cell is two deadlines", () => {
+  const r = parseSyllabus("BIOL 1100 Fall 2026\nWeek | Date | Due\n1 | Aug 31 | \n3 | Sep 14 | HW2, Quiz 1");
+  assert.deepEqual(r.items.map((i) => i.kind).sort(), ["pset", "quiz"]);
+});
+test("a deadline line whose date we can't read is listed, not dropped", () => {
+  const r = parseSyllabus("ENGL 2100 Spring 2027\nThe portfolio is due on the Friday after reading week.");
+  assert.equal(r.items.length, 0);
+  assert.equal(r.unused.length, 1);
+  assert.equal(r.unused[0].date, null);
+});

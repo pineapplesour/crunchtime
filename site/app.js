@@ -1,4 +1,4 @@
-import { parseSyllabus, resolveWeek, KINDS, kindOf, iso, fromIso } from "./parse.mjs";
+import { parseSyllabus, resolveWeek, KINDS, kindOf, findWeight, iso, fromIso } from "./parse.mjs";
 import { buildPlan, weekly, worstWeek, hoursOf, defaultHours, pushedBy, earlyBy, toICS, neededHours, leadOf } from "./plan.mjs";
 import { encodeShare, decodeShare } from "./share.mjs";
 
@@ -31,12 +31,16 @@ const tasksOf = () => S.courses.flatMap((c, ci) => c.items.filter((i) => !i.remo
 const shortName = (name) => { const m = /^([A-Z]{2,5} \d{3,4}[A-Z]?)/.exec(name); return m ? m[1] : name.slice(0, 18); };
 
 function addCourse(text, fileName, dayFirst) {
-  const r = parseSyllabus(text, { termStart: S.termStart || undefined, dayFirst });
+  // Each syllabus keeps its own "week 1": two courses from different terms must not share one.
+  let r = parseSyllabus(text, { dayFirst });
+  const own = !!r.termStart;
+  if (!own && S.termStart) r = parseSyllabus(text, { termStart: S.termStart, dayFirst });
   if (!S.termStart && r.termStart) S.termStart = r.termStart;
   let name = r.course;
   if (name === "Course" && fileName) name = fileName.replace(/\.[a-z]+$/i, "");
   const c = { id: "c" + S.seq++, name, short: shortName(name), text, items: r.items.map((i) => ({ ...i, id: "i" + S.seq++ })), skipped: r.skipped.length,
-    dayFirst: r.dayFirst, hasNumDates: /(?<![\d/.])\d{1,2}\/\d{1,2}(?![\d])/.test(text), unmatched: r.unmatched || [], unused: r.unused || [] };
+    dayFirst: r.dayFirst, hasNumDates: /(?<![\d/.])\d{1,2}\/\d{1,2}(?![\d])/.test(text), unmatched: r.unmatched || [], unused: r.unused || [],
+    termStart: own ? r.termStart : null, weekBased: r.items.some((i) => i.week) };
   S.courses.push(c);
   resolveWeeks();
   save();
@@ -44,7 +48,7 @@ function addCourse(text, fileName, dayFirst) {
 }
 function resolveWeeks() {
   for (const c of S.courses) for (const i of c.items) if (i.week && !i.edited) {
-    i.due = resolveWeek(i.week, i.weekday, S.termStart);
+    i.due = resolveWeek(i.week, i.weekday, c.termStart || S.termStart);
     i.flags = i.flags.filter((f) => f !== "needs-term-start" && f !== "week-based").concat(i.due ? ["week-based"] : ["needs-term-start"]);
   }
 }
@@ -126,7 +130,7 @@ function markLine(line, item) {
 }
 // Re-read one course (after switching day/month), keeping the rows the student added or edited.
 function reparse(c, dayFirst) {
-  const r = parseSyllabus(c.text, { termStart: S.termStart || undefined, dayFirst });
+  const r = parseSyllabus(c.text, { termStart: c.termStart || S.termStart || undefined, dayFirst });
   const kept = c.items.filter((i) => i.edited && !i.removed);
   c.items = r.items.map((i) => ({ ...i, id: "i" + S.seq++ })).concat(kept);
   c.dayFirst = r.dayFirst; c.unmatched = r.unmatched || []; c.unused = r.unused || [];
@@ -146,6 +150,10 @@ function renderReview() {
     sec.append(el("h2", { class: "ch" }, el("span", { class: "dot", bg: COURSE_SHADES[ci % 6] }), c.name));
     if (c.hasNumDates && c.text) sec.append(el("p", { class: "order" }, `Dates like 3/4 read as ${c.dayFirst ? "day/month (4 March)" : "month/day (March 4)"}. `,
       el("button", { class: "link", onclick: () => { reparse(c, !c.dayFirst); renderReview(); } }, `Switch to ${c.dayFirst ? "month/day" : "day/month"}`)));
+    // Week-numbered dates ("Thursday of week 7") are counted from this course's own week 1
+    if (c.weekBased || c.items.some((i) => i.week)) sec.append(el("p", { class: "order" }, el("label", {}, `${c.short}: week 1 starts on `,
+      el("input", { type: "date", class: "wk1", value: c.termStart || S.termStart || "", onchange: (e) => { c.termStart = e.target.value || null; resolveWeeks(); save(); renderReview(); } })),
+      c.termStart ? "" : " (not in the syllabus: check it)"));
     // Grading lines with no dated item: a deadline the parser may have missed
     for (const u of (c.unmatched || []).filter((u) => !u.dismissed)) {
       sec.append(el("div", { class: "missing" },
@@ -157,12 +165,12 @@ function renderReview() {
     const list = el("ul", { class: "items" });
     for (const it of c.items.filter((i) => !i.removed)) list.append(itemRow(c, it));
     const unused = (c.unused || []).filter((u) => !u.added);
-    const more = unused.length ? el("details", { class: "unused" }, el("summary", { text: `${unused.length} other line${unused.length > 1 ? "s have" : " has"} a date but no deadline (lectures, holidays...). Look through them` }),
+    const more = unused.length ? el("details", { class: "unused" }, el("summary", { text: `${unused.length} other line${unused.length > 1 ? "s" : ""} with a date we didn't turn into a deadline. Look through them` }),
       el("ul", {}, ...unused.map((u) => el("li", {}, markLine(u.line), el("button", { class: "link", onclick: () => {
         const k = kindOf(u.line) || "pset";
-        c.items.push({ id: "i" + S.seq++, title: u.line.replace(/\s{2,}/g, " ").slice(0, 60), kind: k, due: u.date, weight: null, line: u.line, confidence: "high", flags: [], edited: true });
-        u.added = true; save(); renderReview(); } }, `Make it a deadline (${fmt(u.date)})`))))) : null;
-    sec.append(list, more, el("button", { class: "btn ghost small add-row", onclick: () => { c.items.push({ id: "i" + S.seq++, title: "New deadline", kind: "pset", due: S.termStart || todayIso(), weight: null, line: "Added by you", confidence: "high", flags: [], edited: true }); save(); renderReview(); } }, "+ Add a deadline"));
+        c.items.push({ id: "i" + S.seq++, title: u.line.replace(/\s{2,}/g, " ").slice(0, 60), kind: k, due: u.date, weight: findWeight(u.line), line: u.line, confidence: "high", flags: [], edited: true });
+        u.added = true; save(); renderReview(); } }, u.date ? `Make it a deadline (${fmt(u.date)})` : "Make it a deadline, I'll pick the date"))))) : null;
+    sec.append(list, ...(more ? [more] : []), el("button", { class: "btn ghost small add-row", onclick: () => { c.items.push({ id: "i" + S.seq++, title: "New deadline", kind: "pset", due: S.termStart || todayIso(), weight: null, line: "Added by you", confidence: "high", flags: [], edited: true }); save(); renderReview(); } }, "+ Add a deadline"));
     box.append(sec);
   });
 }
@@ -196,6 +204,7 @@ function itemRow(c, it) {
   return li;
 }
 $("#term-start").addEventListener("change", (e) => { S.termStart = e.target.value; resolveWeeks(); save(); renderReview(); });
+// The top "Week 1 starts on" is the default for syllabi that don't say; a course's own week 1 wins.
 $("#btn-term").addEventListener("click", () => go("term"));
 
 // ---------- 3. term ----------
@@ -233,6 +242,12 @@ function renderTerm() {
     const need = neededHours(tasks, { from, ratio: S.cap.weekday ? S.cap.weekend / S.cap.weekday : 1.5 }) / (1 - keep);
     sub.textContent = `Even with a plan, ${shortIds.length} task${shortIds.length > 1 ? "s don't" : " doesn't"} fit before ${shortIds.length > 1 ? "their" : "its"} deadline at these hours.` + (isFinite(need) ? ` You'd need about ${h1(need)} h on weekdays.` : "");
   }
+  // Deadlines before the plan start are not planned: say so instead of dropping them quietly.
+  const past = tasks.filter((t) => t.due && t.due < from), undated = tasks.filter((t) => !t.due);
+  const pn = $("#t-past"); pn.replaceChildren(); pn.hidden = !(past.length || undated.length) || !plan.tasks.length;
+  if (past.length) pn.append(`${past.length} deadline${past.length > 1 ? "s are" : " is"} before ${fmt(from)} and not in this plan: `, past.slice(0, 3).map((t) => `${t.title} (${t.course}, ${fmt(t.due)})`).join(", ") + (past.length > 3 ? "..." : "") + ". ",
+    el("button", { class: "link", onclick: () => go("review") }, "Check the dates"), " ");
+  if (undated.length) pn.append(`${undated.length} ha${undated.length > 1 ? "ve" : "s"} no date yet. `, past.length ? "" : el("button", { class: "link", onclick: () => go("review") }, "Add dates"));
   $("#seg-usual").setAttribute("aria-selected", S.mode === "usual"); $("#seg-plan").setAttribute("aria-selected", S.mode === "plan");
   $("#starts-sub").textContent = keep > 0 ? "The latest day to start each task so everything fits in 85% of your free hours. The other 15% is room for a bad day." : "The latest day to start each task so everything fits in your free hours, with nothing to spare.";
   drawChart(ws);
@@ -297,6 +312,8 @@ function renderStarts(plan, tasks, from) {
     if (!showAll && !soon && !short && early < 3) li.hidden = true;
     ol.append(li);
   }
+  // nothing to start in the next two weeks: show the next few anyway, so the list is never empty
+  if (!showAll && !ol.querySelector("li:not([hidden])")) [...ol.children].slice(0, 5).forEach((li) => (li.hidden = false));
   const hiddenN = ol.querySelectorAll("li[hidden]").length;
   if (hiddenN) ol.append(el("li", { class: "all" }, el("button", { class: "btn ghost small", onclick: () => { showAll = true; renderStarts(plan, tasks, from); } }, `Show all ${rows.length}`)));
 }

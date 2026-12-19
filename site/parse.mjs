@@ -39,7 +39,19 @@ const KIND_RULES = [
 // Lines that carry a date but are not graded work.
 const SKIP = /\b(will be (on|covered)|covers? chapters?|material for|topics? for|review for|prepare for|no (homework|quiz|lab|assignment|class|lecture|exam)s?\b|(exam|examination|review|study) (week|period)|requisites?|prepare for|no class(es)?|holiday|break|recess|thanksgiving|withdraw(al)?|add\/drop|drop deadline|last day to|office hours?|classes (begin|start|end)|first day of class|reading day|study day|university closed|campus closed|graded and returned|returned|solutions? (posted|released)|released?|posted|available|will be (posted|released)|opens?|out\b|feedback (will be )?(given|provided)|results? (released|available))|휴강|공휴일|보강/i;
 const NOT_GRADED = /\b(participation|attendance|engagement|extra credit|bonus|ungraded|not graded|no credit|practice|optional|self-check|for practice)\b|출석|참여도?/i;
-const DUE = /\b(due|submit|submission|deadline|hand in|turn in|closes?)\b|마감|제출/i;
+const DUE = /\b(due|submit(?:ted|ting)?|submission|deadline|hand(?:ed)? in|turn(?:ed)? in|closes?)\b|마감|제출/i;
+
+// "thirty percent", "40 per cent", "Problem sets .......... 25" -> "30%", "40%", "Problem sets 25%"
+const UNITS = { five: 5, ten: 10, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+const SMALL = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+export function normalizeWeights(text) {
+  return text
+    .replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|ten|fifteen|five)(?:[\s-](one|two|three|four|five|six|seven|eight|nine))?\s*(?:per\s?cent|percent)\b/gi,
+      (_, a, b) => `${UNITS[a.toLowerCase()] + (b ? SMALL[b.toLowerCase()] : 0)}%`)
+    .replace(/(\d{1,3}(?:\.\d+)?)\s*(?:per\s?cent|percent|pct)\b/gi, "$1%")
+    // a dotted leader ending in a bare number is a grading line ("Midterm examination ..... 25")
+    .replace(/^(\s*[A-Za-z][^\n]*?\S)\s*\.{4,}\s*(\d{1,2}(?:\.\d+)?)\s*$/gm, (m, a, n) => (+n > 0 && +n <= 60 ? `${a} ${n}%` : m));
+}
 
 const pad = (n) => String(n).padStart(2, "0");
 export const iso = (d) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
@@ -93,7 +105,7 @@ export function findDates(s, ctx = {}) {
     push(a, m, m[4] ? { range: true, end: end ? iso(end) : null } : {});
   }
   // "14 Oct", "14th October 2026"
-  const dm = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+${MON}\\.?(?:,?\\s+(20\\d\\d))?\\b`, "gi");
+  const dm = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MON}\\.?(?:,?\\s+(20\\d\\d))?\\b`, "gi");
   while ((m = dm.exec(s))) push(withYear(MONTHS[m[2].toLowerCase()], +m[1], m[3] ? +m[3] : 0, ctx), m);
   // "10/14", "10/14/2026", "10/14-10/16"; day-first when ctx.dayFirst
   const num = /(?<![\d/.])(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?:\s*[-\u2013]\s*\d{1,2}(?:\/\d{1,2})?)?(?![\d/]|\.\d|\s*(?:of\b|grade|letter|points?\b|pts\b|credit|marks?\b))/g;
@@ -174,7 +186,7 @@ function cleanTitle(seg, dates, kind) {
     .replace(/[\s:,;]+(?=[:,;)])/g, "")
     .replace(/\b(the|of|a)\s*$/i, "")
     .replace(/^[\s\-\u2013\u2014\u2022*:|.,)(]+|[\s\-\u2013\u2014\u2022*:|.,(]+$/g, "")
-    .replace(/\s{2,}/g, " ").trim();
+    .replace(/\s{2,}/g, " ").trim().replace(/(\s+(the|of|a|on|by))+$/i, "");
   // Prose ("The midterm will be held ...") or leftovers: use the work's own name instead.
   if (!t || t.split(" ").length > 8 || /^(the|this|your|all|each|there|we|you|students?|it)\b/i.test(t) || !/[a-z가-힣]{2}/i.test(t)) return shortTitle(seg, kind);
   if (t.length > 70) t = t.slice(0, 67).replace(/\s\S*$/, "") + "...";
@@ -202,6 +214,12 @@ export function guessRef(text) {
     const season = (isNaN(m[1]) ? m[1] : m[2]).toLowerCase(), y = +(isNaN(m[1]) ? m[2] : m[1]);
     const md = { winter: "01-05", spring: "01-15", summer: "06-01", fall: "08-20", autumn: "08-20" }[season];
     return `${y}-${md}`;
+  }
+  // "2026/27, semester 2", "Academic year 2026-2027, Term 1"
+  m = /\b(20\d\d)\s*[/\-\u2013]\s*(?:20)?(\d\d)\b/.exec(text);
+  if (m && (+m[2] === (+m[1] + 1) % 100)) {
+    const second = /\b(semest(?:er|re)|term|trimest(?:er|re)|s)\s*(2|ii|two|3)\b|\b(second|2nd|spring|lent|hilary|easter)\s+(semester|term)\b|\bspring\b/i.test(text);
+    return second ? `${+m[1] + 1}-01-15` : `${m[1]}-08-20`;
   }
   m = /(20\d\d)\s*(?:학년도|년)?\s*[-\s]?\s*([12])\s*학기/.exec(text);
   if (m) return `${m[1]}-${m[2] === "1" ? "03-01" : "08-25"}`;
@@ -248,6 +266,10 @@ function segmentsOf(line, ctx) {
     if (cells.length && /^\(?\d{1,3}(\.\d+)?\s?%\)?(\s*each)?$/i.test(c)) cells[cells.length - 1] += " " + c; else cells.push(c);
   }
   const out = [];
+  for (let k = cells.length - 1; k >= 0; k--) {
+    const parts = cells[k].length <= 60 ? cells[k].split(/\s*[,&]\s*/) : [];
+    if (parts.length > 1 && parts.every((x) => kindOf(x)) && new Set(parts.map(kindOf)).size > 1) cells.splice(k, 1, ...parts);
+  }
   for (const c of cells) {
     // prose: one sentence at a time
     const sents = c.length > 60 ? c.split(/(?<=[a-z0-9)A-Z][.!?])\s+(?=[A-Z])/) : [c];
@@ -266,7 +288,7 @@ function segmentsOf(line, ctx) {
  * -> {course, termStart, dayFirst, items:[{id,title,kind,due,weight,weightFrom,line,lineNo,confidence,flags}], categories, skipped, unmatched}
  */
 export function parseSyllabus(text, opts = {}) {
-  text = String(text || "").replace(/\u00a0/g, " ").replace(/[\u2018\u2019]/g, "'");
+  text = normalizeWeights(String(text || "").replace(/\u00a0/g, " ").replace(/[\u2018\u2019]/g, "'"));
   const ctx = { ...opts };
   if (ctx.dayFirst == null) ctx.dayFirst = guessDayFirst(text);
   if (!ctx.termStart && !ctx.ref) ctx.ref = guessRef(text) || undefined;
@@ -309,6 +331,9 @@ export function parseSyllabus(text, opts = {}) {
       let weight = findWeight(seg);
       // "Homework is due every Friday starting February 5" / "Reading quiz every Monday, 10% total"
       const ev = new RegExp(`\\b(every|each)\\s+(?:other\\s+|second\\s+)?(?:${WD_PLURAL.slice(0, -1)}|${WD}s?)|week)\\b|\\bbi-?weekly\\b`, "i").exec(seg);
+      // "Problem sets are posted Mondays and are due the following Monday"
+      const ev2 = !ev && new RegExp(`\\b${WD_PLURAL}\\b[^.]*\\bdue\\s+(?:on\\s+)?(?:the\\s+)?(?:following|next)\\s+${WD}\\b|\\bweekly\\b[^.]*\\bdue\\s+(?:on\\s+)?${WD_PLURAL}\\b`, "i").exec(seg);
+      if (ev2) { const w = ev2[2] || ev2[3]; repeats.push({ seg, kind, ev: Object.assign([ev2[0], null, w, null], { index: ev2.index }), ds, weight, raw, lineNo, after: !!ev2[2] }); return; }
       if (ev) { repeats.push({ seg, kind, ev, ds, weight, raw, lineNo }); return; }
       let from = "line";
       if (!ds.length && rowDate && segs.cells > 1) { ds = [rowDate]; from = "row"; }
@@ -342,6 +367,9 @@ export function parseSyllabus(text, opts = {}) {
     });
     if (!lineDates.length && findWeight(line) == null && line.length < 60) { const k = kindOf(line); if (k) section = k; else if (/[:]$|^[A-Z][a-z]+( [a-z]+)*$/.test(line)) section = null; }
     if (!found && lineDates.some((d) => d.date) && !repeats.some((r) => r.lineNo === lineNo)) unused.push({ lineNo, line: line.slice(0, 160), date: lineDates.find((d) => d.date).date });
+    // a deadline sentence whose date we could not read ("due on the Friday after reading week") is listed too, never dropped
+    else if (!found && !lineDates.length && DUE.test(line) && kindOf(line) && !SKIP.test(line) && !NOT_GRADED.test(line) && line.length < 220 && !repeats.some((r) => r.lineNo === lineNo)
+      && (new RegExp(`\\b${MON}\\b|\\b\\d{1,2}(st|nd|rd|th)\\b|\\b${WD}\\b`, "i").test(line))) unused.push({ lineNo, line: line.slice(0, 160), date: null });
     // A line that is (nearly) only a date becomes the date for the lines under it.
     if (!found && lineDates.length && lineDates[0].date && line.length < 60 && lineDates[0].index > 6) {
       const rest = line.replace(/[^a-z]/gi, " ").replace(new RegExp(`\\b(${MON}|${WD})\\b`, "gi"), "").replace(/\b(week|wk|class|lecture|session|at|am|pm)\b/gi, "").trim();
@@ -401,6 +429,7 @@ function expandRepeats(repeats, items, ctx) {
     while (d.getUTCDay() !== wd) d = addDays(d, 1);
     if (!r.ds.length) d = addDays(d, 7); // no start date: first one in week 2
     if (r.ds.length && !wdWord) d = fromIso(start);
+    if (r.after) d = addDays(d, 7); // "posted Mondays, due the following Monday": the first one is due a week later
     const others = items.filter((i) => i.due).map((i) => i.due).sort();
     const end = others.length && others[others.length - 1] > iso(addDays(d, 35)) ? fromIso(others[others.length - 1]) : addDays(fromIso(start), 7 * 14);
     const finalDue = items.find((i) => i.kind === "final" && i.due)?.due;
@@ -428,13 +457,14 @@ export function assignWeights(items, categories) {
     if (it.weight != null) continue;
     const cats = categories.filter((c) => c.kind === it.kind);
     if (!cats.length) continue;
-    const ts = stems(it.title), num = /(\d)/.exec(it.title);
+    const ts = stems(it.title), n = numOf(it.title);
     let best = cats[0], score = -1;
     cats.forEach((c) => {
       const cs = stems(c.text);
       const hit = [...ts].filter((w) => cs.has(w)).length;
       let sc = hit * 2 - 0.1 * (cs.size - hit);
-      if (num && new RegExp(`\\b${num[1]}\\b`).test(c.text.replace(/\d+(\.\d+)?\s?%/g, ""))) sc += 3;
+      const cn = numOf(c.text);
+      if (n && cn) sc += n === cn ? 3 : -3; // "Exam II" goes to "Exam II 20%", not to "Exam I 20%"
       if (sc > score) { score = sc; best = c; }
     });
     if (!groups.has(best)) groups.set(best, []);

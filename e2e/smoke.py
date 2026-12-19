@@ -104,6 +104,22 @@ with sync_playwright() as p:
         ow = pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
         check(ow <= 0, f"{name}: no horizontal scroll ({ow})")
         ctx.close()
+    # two syllabi from different terms: each keeps its own week 1; past deadlines are named, not dropped
+    ctx = b.new_context(viewport={"width": 1440, "height": 900}); pg = ctx.new_page()
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(BASE); pg.wait_for_timeout(400)
+    for t in ["MATH 221 Calculus, Fall 2026\nWeek 1 = 8/31\nMidterm: Week 8 Wednesday (20%)\nFinal exam: December 14 (40%)",
+              "BME 3301 Biomechanics, Spring 2027\nClasses begin January 25, 2027.\nThe midterm is in class on the Thursday of week 7.\nFinal exam: May 10"]:
+        pg.evaluate("document.querySelector('#paste-box').open = true"); pg.fill("#paste", t); pg.click("#btn-paste"); pg.wait_for_timeout(300)
+    pg.evaluate("location.hash='review'"); pg.wait_for_timeout(500)
+    wk = pg.locator("input.wk1").evaluate_all("els => els.map(e => e.value)")
+    rows = pg.locator("li.item").evaluate_all("els => els.map(li => [li.querySelector('input[type=date]').value, li.querySelector('input.t').value])")
+    check(wk == ["2026-08-31", "2027-01-25"], f"mixed terms: each course has its own week 1 {wk}")
+    check(["2027-03-11", "Midterm"] in rows and ["2026-10-21", "Midterm"] in rows, f"mixed terms: BME week 7 Thu -> Mar 11 2027, MATH week 8 Wed -> Oct 21 2026 ({rows})")
+    pg.evaluate("location.hash='term'"); pg.wait_for_timeout(500)
+    note = pg.locator("#t-past").text_content() if pg.locator("#t-past").is_visible() else ""
+    check("not in this plan" in note, f"mixed terms: past deadlines are named ({note[:90]})")
+    ctx.close()
     b.close()
 print("console errors:", errs[:5])
 print("FAILED" if fails or errs else "ALL OK", len(fails))

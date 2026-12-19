@@ -26,7 +26,7 @@ Try it without your own files: press **Try 4 sample syllabi** (made-up Chemistry
 ## How it works
 
 **Reading deadlines** (`site/parse.mjs`, no AI model, about 450 lines of rules)
-- Dates: `Oct 14`, `October 14th, 2026`, `14 Oct`, `10/14`, `14/10/2026`, `2026-10-14`, `2027년 4월 22일`, windows like `Oct 14-16` or `Sept 22 to 28`, and `Week 7 (Thursday)` / `7주차` relative to the first week of term. Day/month order is detected (13/02 can only be day-first). A date without a year gets the year of the term ("Fall 2025" in the header, or the year written most often).
+- Dates: `Oct 14`, `October 14th, 2026`, `14 Oct`, `10/14`, `14/10/2026`, `2026-10-14`, `2027년 4월 22일`, `the 5th of February`, `9.21.26`, windows like `Oct 14-16` or `Sept 22 to 28`, and `Week 7 (Thursday)` / `7주차` relative to the first week of term. Day/month order is detected (13/02 can only be day-first). A date without a year gets the year of the term ("Fall 2025" or "2026/27, semester 2" in the header, or the year written most often). Each syllabus keeps its own week 1, so courses from different terms can be mixed. Deadlines before the plan start, and deadline sentences whose date can't be read, are listed by name instead of dropped.
 - Text is split into table cells and sentences, so a prose syllabus ("The midterm will be held on Thursday, March 4th.") and a table row ("Assignment 1 | Sept 24 | Oct 9") both work. In a row with an assigned and a due date, the due date wins.
 - "Homework is due every Friday" becomes one item per week (marked to check).
 - Kind of work: final exam, exam, quiz, assignment, lab, project, paper, presentation. "Final research paper" is a paper, not the final exam.
@@ -56,7 +56,7 @@ So expect to fix rows on the Check step. The app is built around that: every row
 
 ```bash
 python3 tools/serve.py 8080      # then open http://localhost:8080  (applies the same headers as production)
-npm test                         # 28 unit tests (Node 20+), no dependencies
+npm test                         # 35 unit tests (Node 20+), no dependencies
 node eval/run.mjs <dir> all      # accuracy on real syllabi (see eval/README.md for getting the texts)
 python e2e/smoke.py http://localhost:8080 shots/   # browser test on desktop and phone sizes (needs Playwright)
 ```
